@@ -13,14 +13,14 @@ test('contact mirror orders by closeness and reports actual lock, typing and arm
 });
 
 const fsFocus=require('node:fs'),vmFocus=require('node:vm');
-const gameFocus=fsFocus.readFileSync(new URL('./dist/game.js','file://'+__filename),'utf8');
+const gameFocus=fsFocus.readFileSync(require('node:path').join(__dirname,'dist/game.js'),'utf8');
 const sliceFocus=(from,to)=>gameFocus.slice(gameFocus.indexOf('function '+from),gameFocus.indexOf('function '+to));
 test('a paused inspection exposes just its own resume action; closing does not resume',()=>{
  const elements=new Map(), $=id=>{
   if(!elements.has(id))elements.set(id,{open:false,firstChild:{},dataset:{},classList:{toggle(){}},querySelector(){return this;}});
   return elements.get(id);
  };
- const ctx={$,s:{state:'pause',mode:'arcade',time:0},inspection:'flightContacts',atBerth:()=>false,typingHandoff:true,overlay:$('overlay'),field:$('field'),input:$('input'),berthPanel:$('panel'),storage:{get:()=>0},lineText(){},hud(){},document:{querySelectorAll:()=>[]},command:null};
+ const ctx={$,s:{state:'pause',mode:'arcade',time:0},inspection:'flightContacts',atBerth:()=>false,typingHandoff:true,keyboardHome:null,typeButton:$('typeMobile'),overlay:$('overlay'),field:$('field'),input:$('input'),berthPanel:$('panel'),storage:{get:()=>0},lineText(){},hud(){},document:{querySelectorAll:()=>[]},command:null};
  vmFocus.createContext(ctx);
  vmFocus.runInContext(sliceFocus('activeInspection','auditionShot'),ctx);
  for (const [id,own,other] of [['flightContacts','resumeContacts','resumeAtlas'],['flightAtlas','resumeAtlas','resumeContacts']]){

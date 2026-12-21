@@ -64,6 +64,63 @@ function syncCommand(){if(command)command.sync(commandState());}
 function reset(mode){steerKeys.clear();s=E.make(mode);flightSeed=(Math.random()*4294967296)>>>0;ambientRng=V.rng(flightSeed);traffic=null;trafficWave=0;trafficNext=4;fx=[];grenades=[];particles=[];wrong=0;notice='';dockNotice='';service=null;pulseFx=null;}
 const gunButtons={q:$('weaponQ'),e:$('weaponE')},ultButton=$('ultimate'),pips=[...ultButton.querySelectorAll('.ultimate-pips i')];
 const touch=matchMedia('(any-pointer: coarse)');
+const handheld=isHandheld(navigator,q=>matchMedia(q).matches);
+document.documentElement.toggleAttribute('data-handheld',handheld);
+const mobileNotice=$('mobileNotice'),flightStage=$('flightStage'),typeButton=$('typeMobile');
+let mobileBriefAccepted=!handheld,keyboardHome=null,keyboardShrank=false;
+$('mobileContinue').addEventListener('click',()=>{
+ mobileBriefAccepted=true;
+ if(typeof mobileNotice.close==='function')mobileNotice.close();else mobileNotice.open=false;
+ panel();
+});
+mobileNotice.addEventListener('cancel',e=>{e.preventDefault();$('mobileContinue').click();});
+function showReady(){
+ if(!booted)return;
+ if(mobileBriefAccepted){command?.show(commandState());return;}
+ if(!mobileNotice.open){try{mobileNotice.showModal();}catch{mobileNotice.open=true;}}
+}
+function isHandheld(nav,query){
+ return Boolean(nav.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(nav.userAgent||'')||
+  (/^Mac/.test(nav.platform||'')&&nav.maxTouchPoints>1)||
+  (query('(pointer: coarse)')&&query('(hover: none)')));
+}
+function cockpitRect(v,w){
+ const metric=(n,f)=>Number.isFinite(n)&&n>0?n:f;
+ return {top:Math.max(0,v?.offsetTop||0),left:Math.max(0,v?.offsetLeft||0),
+  width:metric(v?.width,w.innerWidth),height:metric(v?.height,w.innerHeight)};
+}
+function fitMobileCockpit(){
+ if(!keyboardHome)return;
+ const r=cockpitRect(window.visualViewport,window);
+ const sameWidth=Math.abs(r.width-keyboardHome.width)<24;
+ if(sameWidth&&keyboardHome.height-r.height>88)keyboardShrank=true;
+ if(sameWidth&&keyboardShrank&&keyboardHome.height-r.height<32){input.blur();return;}
+ if(!sameWidth){keyboardHome=r;keyboardShrank=false;}
+ for(const key of ['top','left','width','height'])field.style.setProperty('--typing-'+key,r[key]+'px');
+ field.toggleAttribute('data-keyboard-tight',r.height<240);
+}
+function pinMobileCockpit(){
+ if(keyboardHome)return;
+ keyboardHome=cockpitRect(window.visualViewport,window);keyboardShrank=false;
+ flightStage.style.minHeight=field.offsetHeight+'px';
+ fitMobileCockpit();
+ field.setAttribute('data-mobile-typing','');
+ typeButton.firstChild.textContent='Hide keyboard ';
+}
+function unpinMobileCockpit(){
+ if(!keyboardHome)return;
+ keyboardHome=null;keyboardShrank=false;field.removeAttribute('data-mobile-typing');
+ field.removeAttribute('data-keyboard-tight');flightStage.style.minHeight='';
+ typeButton.firstChild.textContent=typingHandoff?'Type & resume ':'Type ';
+}
+window.visualViewport?.addEventListener('resize',fitMobileCockpit);
+window.visualViewport?.addEventListener('scroll',fitMobileCockpit);
+window.addEventListener('resize',fitMobileCockpit);
+input.addEventListener('focus',()=>{if(handheld&&s.state==='run')pinMobileCockpit();});
+input.addEventListener('blur',unpinMobileCockpit);
+field.addEventListener('pointerdown',e=>{
+ if(keyboardHome&&e.target.closest('#typeMobile,#weaponQ,#weaponE,#ultimate'))e.preventDefault();
+},true);
 function gravityBreaker(){
  if(s.state!=='run')return;
  const a=E.ultimate(s);
@@ -76,7 +133,7 @@ function gravityBreaker(){
  notice='Gravity Breaker · '+parts.join(' / ');sound('ultimate');hud();
 }
 ultButton.addEventListener('click',e=>{gravityBreaker();if(s.state==='run'&&e.detail>0&&!touch.matches)focusKeys();});
-$('typeMobile').addEventListener('click',()=>{if(typingHandoff)launch();else focusKeys();});
+typeButton.addEventListener('click',()=>{if(keyboardHome){input.blur();return;}if(typingHandoff)launch();else focusKeys();});
 function updateWeapons(){
  const count=s.ultimateCharges, active=s.time<s.ultimateUntil;
  ultButton.disabled=s.state!=='run'||count===0||active;
@@ -127,7 +184,7 @@ function hud(){
 }
 function activeInspection(){return inspection&&$(inspection).open?inspection:'';}
 function panel(){
- const mode=s.state,berth=atBerth(),view=mode==='pause'?activeInspection():'';redraw=true;overlay.hidden=Boolean(view)||mode==='run'||mode==='departing'||(mode==='ready'&&Boolean(command));overlay.dataset.scene=berth?'dock':mode;field.dataset.scene=berth?'dock':mode;$('nextDestination').hidden=mode!=='dock';$('hangarBack').hidden=mode!=='hangar';$('launch').hidden=berth;$('undock').hidden=mode!=='dock';$('departureReadout').hidden=mode!=='departing';overlay.querySelector('.panel').classList.toggle('docking',berth);$('shopWrap').hidden=!berth;$('refit').hidden=!berth;$('hangarDemo').hidden=mode!=='ready';if(berth){drawShop();drawRefit();}input.disabled=mode!=='run';$('typeMobile').hidden=Boolean(view);$('typeMobile').disabled=Boolean(view)||(mode!=='run'&&!typingHandoff);$('typeMobile').firstChild.textContent=typingHandoff?'Type & resume ':'Type ';$('pause').hidden=Boolean(view);$('pause').disabled=Boolean(view)||(mode!=='run'&&mode!=='pause');lineText('pause',mode==='pause'?'Resume':'Pause');$('modeList').hidden=mode==='pause'||berth;
+ const mode=s.state,berth=atBerth(),view=mode==='pause'?activeInspection():'';redraw=true;overlay.hidden=Boolean(view)||mode==='run'||mode==='departing'||(mode==='ready'&&Boolean(command));overlay.dataset.scene=berth?'dock':mode;field.dataset.scene=berth?'dock':mode;$('nextDestination').hidden=mode!=='dock';$('hangarBack').hidden=mode!=='hangar';$('launch').hidden=berth;$('undock').hidden=mode!=='dock';$('departureReadout').hidden=mode!=='departing';overlay.querySelector('.panel').classList.toggle('docking',berth);$('shopWrap').hidden=!berth;$('refit').hidden=!berth;$('hangarDemo').hidden=mode!=='ready';if(berth){drawShop();drawRefit();}input.disabled=mode!=='run';$('typeMobile').hidden=Boolean(view);$('typeMobile').disabled=Boolean(view)||(mode!=='run'&&!typingHandoff);typeButton.firstChild.textContent=keyboardHome?'Hide keyboard ':typingHandoff?'Type & resume ':'Type ';$('pause').hidden=Boolean(view);$('pause').disabled=Boolean(view)||(mode!=='run'&&mode!=='pause');lineText('pause',mode==='pause'?'Resume':'Pause');$('modeList').hidden=mode==='pause'||berth;
  lineText('record','LOCAL BEST · '+storage.get(s.mode).toLocaleString());
  if(mode==='dock'){
   lineText('signal','BERTH '+String(s.wave/3).padStart(2,'0')+' / CLAMPS LOCKED');
@@ -149,7 +206,7 @@ function panel(){
  $('resumeAtlas').hidden=view!=='flightAtlas';$('resumeContacts').hidden=view!=='flightContacts';
  if(!berth)$('armory').open=false;
  if(!berth)berthPanel.scrollTop=0;
- if(mode==='ready'){if(booted)command?.show(commandState());}else command?.hide();
+ if(mode==='ready')showReady();else command?.hide();
 }
 function auditionShot(){
  if(!atBerth()||document.hidden)return;
@@ -201,7 +258,7 @@ function enterHangar(){
  if(s.state==='ready'){s.state='hangar';service=null;sound('open');panel();$('hangarBack').focus({preventScroll:true});}
 }
 $('hangarDemo').addEventListener('click',enterHangar);
-function focusKeys(){try{input.focus({preventScroll:true});}catch{input.focus()}}
+function focusKeys(){if(handheld&&s.state==='run')pinMobileCockpit();try{input.focus({preventScroll:true});}catch{input.focus()}if(handheld&&document.activeElement!==input)unpinMobileCockpit();}
 const STATIONS={
  repair:{bay:'01 / WELD',stages:['Moving the weld arm','Sealing the hull patch','Parking the weld arm'],mark:'M10 24h9v-7h14v7h9v12h-9v7H19v-7h-9z M23 22v16 M18 30h12 M36 16l5-5 M43 20l6-1 M33 14l1-5'},
  shield:{bay:'02 / FIELD',stages:['Aligning the twin emitters','Charging the deflector','Parking the emitters'],mark:'M9 35V25h8v10z M38 35V25h8v10z M22 19q10-8 18 0 M18 40q13 13 26 0 M27 23q-9 8 0 16 M30 23q9 8 0 16'},
@@ -259,7 +316,7 @@ function completeDeparture(){
  departure=null;s.state='dock';E.depart(s);notice=E.sector(s).brief;
  // Mobile browsers may reject focus after an asynchronous animation.
  // Hold the next wave until a fresh gesture can open the keyboard.
- typingHandoff=touch.matches;s.state=typingHandoff?'pause':'run';panel();
+ typingHandoff=handheld||touch.matches;s.state=typingHandoff?'pause':'run';panel();
  if(typingHandoff)$('launch').focus({preventScroll:true});else focusKeys();previous=performance.now();
 }
 function undock(){
@@ -273,7 +330,7 @@ $('undock').addEventListener('click',undock);
 function launch(){
  if(s.state==='departing'||s.state==='dock'||s.state==='hangar')return;
  const returning=Boolean(inspection);
- if(returning){$('flightAtlas').open=false;$('flightContacts').open=false;inspection='';field.scrollIntoView({block:'nearest'});}
+ if(returning){$('flightAtlas').open=false;$('flightContacts').open=false;inspection='';if(!handheld)field.scrollIntoView({block:'nearest'});}
  typingHandoff=false;
  sound(s.state==='pause'?'resume':'launch');
  if(s.state!=='pause'){reset(s.mode);E.spawn(s);s.spawnIn=2.15*s.config.rate;notice=E.sector(s).brief;}
@@ -321,7 +378,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>steerKeys.delete(e.key));
 window.addEventListener('blur',()=>steerKeys.clear());
-input.addEventListener('keydown',e=>{if(e.repeat||e.key==='Enter')e.preventDefault()});
+input.addEventListener('keydown',e=>{if(e.repeat||e.key==='Enter'){e.preventDefault();if(e.key==='Enter'&&keyboardHome)input.blur();}});
 input.addEventListener('paste',e=>e.preventDefault());input.addEventListener('drop',e=>e.preventDefault());
 input.addEventListener('input',e=>{
  if(e.isComposing)return;let c=(e.data??input.value).toLowerCase();input.value='';
@@ -331,7 +388,7 @@ input.addEventListener('input',e=>{
  }
 });
 input.addEventListener('compositionend',()=>{input.value='';});
-field.addEventListener('pointerdown',e=>{if(s.state==='run'&&!e.target.closest('button,input,a,summary,select,label'))focusKeys();});
+field.addEventListener('pointerdown',e=>{if(!handheld&&s.state==='run'&&!e.target.closest('button,input,a,summary,select,label'))focusKeys();});
 function consume(c){const hit=E.key(s,c);if(!hit)return;notice='';event(hit);hud();}
 function burst(e,big){if(reduced.matches)return;const count=big?17:5;
  for(let i=0;i<count;i++){let angle=Math.random()*6.283,v=.03+Math.random()*.21;particles.push({x:e.x,y:e.y,dx:Math.cos(angle)*v,dy:Math.sin(angle)*v,a:.21+Math.random()*.38,c:big?'#ffc782':'#8debd5'});}if(particles.length>160)particles.splice(0,particles.length-160);
