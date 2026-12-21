@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 const cwd=fileURLToPath(new URL('..',import.meta.url));
 const allowed=new Set(`
 README.md LICENSE LICENSE.md LICENSE.txt NOTICE NOTICE.md CHANGELOG.md RELEASE.md
+SECURITY.md docs/media/launch-deck.webp docs/media/refit-hangar.webp docs/media/practice-flight.gif docs/media/hull-refit.gif
 armory.test.cjs debris.test.cjs dock-visual.test.cjs engine.test.cjs flight-tools.test.cjs release-package.test.cjs
 ranked-integration.test.cjs reticle.test.cjs score.test.cjs sfx.test.cjs startup.test.cjs ultimate-fx.test.cjs ultimate.test.cjs
 tools/package-release.mjs tools/render_title.py tools/render_score.py

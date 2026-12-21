@@ -1,5 +1,5 @@
 # Glyphburn v0.1.0-rc.2
-Private review candidate. Not a public release.
+Public prerelease snapshot. The hosted game may include newer patches that are not in this archive.
 
 Glyphburn is a browser typing arcade: lock incoming contacts by typing their words, break armor, conserve three Gravity Breaker charges, and stop at the service dock after each third wave.
 
@@ -12,8 +12,8 @@ Glyphburn is a browser typing arcade: lock incoming contacts by typing their wor
 ## Play and verify
 Serve the `dist/` directory with a static web server, then open its index page. The runtime is self-contained. Run `node --test` from the source root.
 
-## Before public publication
+## Distribution notes
 - Verify **Type & resume** and the software keyboard on physical iPhone Safari; check sound, pause, and viewport changes on a physical Android browser as well. Layout and a simulated touch gesture do not substitute for those tests.
-- This archive preserves the private preview's no-index policy. Decide public indexing before changing it.
+- This archive preserves the no-index policy of the original candidate.
 - Choose the game code and original asset distribution terms. The bundled Raleway typeface retains its SIL Open Font License in `dist/font/OFL.txt`.
 - This package deliberately excludes the private hosting configuration, Git history, credentials, and local QA fixtures.
