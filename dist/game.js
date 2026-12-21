@@ -125,8 +125,9 @@ function hud(){
   else word.textContent=notice||(s.state==='run'?'Pick an incoming word':s.state==='pause'?'Paused':s.state==='over'?'Run complete':s.state==='dock'?'Resupply dock':'Awaiting launch');
  }
 }
+function activeInspection(){return inspection&&$(inspection).open?inspection:'';}
 function panel(){
- const mode=s.state,berth=atBerth();redraw=true;overlay.hidden=mode==='run'||mode==='departing'||(mode==='ready'&&Boolean(command));overlay.dataset.scene=berth?'dock':mode;field.dataset.scene=berth?'dock':mode;$('nextDestination').hidden=mode!=='dock';$('hangarBack').hidden=mode!=='hangar';$('launch').hidden=berth;$('undock').hidden=mode!=='dock';$('departureReadout').hidden=mode!=='departing';overlay.querySelector('.panel').classList.toggle('docking',berth);$('shopWrap').hidden=!berth;$('refit').hidden=!berth;$('hangarDemo').hidden=mode!=='ready';if(berth){drawShop();drawRefit();}input.disabled=mode!=='run';$('typeMobile').disabled=mode!=='run'&&!typingHandoff;$('typeMobile').firstChild.textContent=typingHandoff?'Type & resume ':'Type ';$('pause').disabled=mode!=='run'&&mode!=='pause';lineText('pause',mode==='pause'?'Resume':'Pause');$('modeList').hidden=mode==='pause'||berth;
+ const mode=s.state,berth=atBerth(),view=mode==='pause'?activeInspection():'';redraw=true;overlay.hidden=Boolean(view)||mode==='run'||mode==='departing'||(mode==='ready'&&Boolean(command));overlay.dataset.scene=berth?'dock':mode;field.dataset.scene=berth?'dock':mode;$('nextDestination').hidden=mode!=='dock';$('hangarBack').hidden=mode!=='hangar';$('launch').hidden=berth;$('undock').hidden=mode!=='dock';$('departureReadout').hidden=mode!=='departing';overlay.querySelector('.panel').classList.toggle('docking',berth);$('shopWrap').hidden=!berth;$('refit').hidden=!berth;$('hangarDemo').hidden=mode!=='ready';if(berth){drawShop();drawRefit();}input.disabled=mode!=='run';$('typeMobile').hidden=Boolean(view);$('typeMobile').disabled=Boolean(view)||(mode!=='run'&&!typingHandoff);$('typeMobile').firstChild.textContent=typingHandoff?'Type & resume ':'Type ';$('pause').hidden=Boolean(view);$('pause').disabled=Boolean(view)||(mode!=='run'&&mode!=='pause');lineText('pause',mode==='pause'?'Resume':'Pause');$('modeList').hidden=mode==='pause'||berth;
  lineText('record','LOCAL BEST · '+storage.get(s.mode).toLocaleString());
  if(mode==='dock'){
   lineText('signal','BERTH '+String(s.wave/3).padStart(2,'0')+' / CLAMPS LOCKED');
@@ -145,7 +146,7 @@ function panel(){
  else if(mode==='over'){lineText('signal','AFTER-ACTION REPORT');lineText('headline','Signal lost.');lineText('instruction',s.score.toLocaleString()+' points · '+s.kills+' intercepted · '+E.accuracy(s)+'% accuracy · '+s.bestCombo+' best streak');lineText('launch','Fly again');}
  else if(mode==='ready'){lineText('signal','INCOMING TRANSMISSION');$('headline').replaceChildren('Type to defend',document.createElement('br'),'the relay.');lineText('instruction','Type an approaching word to lock on and steer toward it. Finish it before it reaches the canopy. Dock after every third wave.');lineText('launch','Launch');}
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s.mode)));hud();
- for(const id of ['resumeAtlas','resumeContacts'])$(id).hidden=mode!=='pause';
+ $('resumeAtlas').hidden=view!=='flightAtlas';$('resumeContacts').hidden=view!=='flightContacts';
  if(!berth)$('armory').open=false;
  if(!berth)berthPanel.scrollTop=0;
  if(mode==='ready'){if(booted)command?.show(commandState());}else command?.hide();
@@ -278,6 +279,14 @@ function launch(){
  if(s.state!=='pause'){reset(s.mode);E.spawn(s);s.spawnIn=2.15*s.config.rate;notice=E.sector(s).brief;}
  s.state='run';panel();focusKeys();previous=performance.now();
 }
+function trapBerthTab(e){
+ if(e.key!=='Tab'||!atBerth())return;
+ const stops=[...berthPanel.querySelectorAll('button,select,input,a[href],summary,[tabindex]')]
+  .filter(el=>!el.matches(':disabled')&&el.tabIndex>=0&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+ if(!stops.length)return;
+ const i=stops.indexOf(document.activeElement);
+ if(i<0||(e.shiftKey?i===0:i===stops.length-1)){e.preventDefault();stops[e.shiftKey?stops.length-1:0].focus();}
+}
 function holdFlight(focus=true){if(s.state!=='run')return;s.state='pause';sfx?.silence();sound('pause');steerKeys.clear();input.blur();panel();if(focus)$('launch').focus({preventScroll:true});}
 function pause(){if(s.state==='pause'){launch();return;}holdFlight();}
 function inspectFlight(id){
@@ -294,8 +303,9 @@ $('audio').addEventListener('click',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sfx?.silence();if(s.state==='run')holdFlight(false);}updateScore();});
 document.addEventListener('keydown',e=>{
+ trapBerthTab(e);
  if(!e.repeat&&e.key==='Escape'&&s.state==='hangar'){e.preventDefault();leaveHangar();return;}
- if(!e.repeat&&e.key==='Escape'&&inspection&&$(inspection).open){e.preventDefault();const view=$(inspection);view.open=false;view.querySelector('summary').focus({preventScroll:true});return;}
+ if(!e.repeat&&e.key==='Escape'&&inspection&&$(inspection).open){e.preventDefault();const view=$(inspection);view.open=false;panel();view.querySelector('summary').focus({preventScroll:true});return;}
  if(!e.repeat&&e.key==='Escape'&&(s.state==='run'||s.state==='pause')){e.preventDefault();pause();return;}
  if(s.state!=='run'||e.target.closest?.('select,.atlas-disclosure,.control-guide, a')||e.ctrlKey||e.metaKey||e.isComposing)return;
  if(!e.altKey&&(e.code==='Space'||e.key===' '||e.key==='Spacebar')){
@@ -532,13 +542,13 @@ function setupAtlas(){
  }
  function step(dir){selector.value=String(Math.max(1,Math.min(count,Number(selector.value)+dir)));render();}
  prev.addEventListener('click',()=>step(-1));next.addEventListener('click',()=>step(1));
- selector.addEventListener('change',render);$('theme').addEventListener('change',render);atlas.addEventListener('toggle',()=>{if(atlas.open){inspectFlight(atlas.id);render();}});
+ selector.addEventListener('change',render);$('theme').addEventListener('change',render);atlas.addEventListener('toggle',()=>{if(atlas.open){inspectFlight(atlas.id);render();}else if(s.state==='pause')panel();});
  $('resumeAtlas').addEventListener('click',()=>{if(s.state==='pause'){inspection=atlas.id;launch();}});
 }
 function setupContacts(){
  const list=$('contactList'),empty=$('contactEmpty'),contacts=$('flightContacts');
  contacts.addEventListener('toggle',()=>{
-  if(!contacts.open)return;
+  if(!contacts.open){if(s.state==='pause')panel();return;}
   inspectFlight(contacts.id);
   const rows=window.GlyphFlightTools.contactRows(s.targets,s.lock,s.pos);
   list.replaceChildren();empty.hidden=rows.length>0;
