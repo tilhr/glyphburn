@@ -49,7 +49,7 @@ function replay(E,{mode,seed},{ticks,actions}){
   E.advance(s,step);
  }
  if(index!==actions.length||s.state!=='over'||s.score<1)throw new Error('Expected a completed scoring run');
- return {score:s.score,wave:s.wave,ticks};
+ return {score:s.score,wave:s.wave,ticks,accuracy:s.keys?E.accuracy(s):null,interceptions:s.kills,bestStreak:s.bestCombo};
 }
 root.GlyphReplay={version,step,maxTicks,maxActions,modes,validMode,start,apply,replay};
 })(typeof module==='object'?module.exports:window);
