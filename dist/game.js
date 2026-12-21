@@ -1,6 +1,53 @@
 'use strict';
 const V=window.Voyage,E=window.Intercept,Hulls=window.GlyphHulls,Armory=window.GlyphArmory,$=id=>document.getElementById(id), canvas=$('sky'),ctx=canvas.getContext('2d'), input=$('keys');
 let dockNotice='', service=null, redraw=true, s=E.make(), W=0,H=0, ratio=1, fx=[], grenades=[], particles=[], notice='',wrong=0, previous=0, audio=false;
+let ranked=null, rankedGeneration=0, rankedPending=false;
+const rankedReady=$('rankedReady'), rankedResult=$('rankedResult');
+const rankedButtons=[$('commandRanked'),$('rankedAgain')];
+let rankedClient=null;
+try{
+ const setting=document.querySelector('meta[name="glyphburn-score-origin"]')?.content.trim();
+ if(setting&&window.GlyphRankedUI)rankedClient=window.GlyphRanked?.create(E,setting);
+}catch{}
+function rankedMessage(message){
+ for(const id of ['rankedLaunchStatus','rankedRetryStatus'])lineText(id,message);
+}
+function cancelRankedLaunch(){
+ rankedGeneration++;rankedPending=false;
+ rankedButtons.forEach(button=>button.disabled=false);
+ rankedMessage('');
+}
+function rankedButtonsReady(){
+ for(const b of rankedButtons)b.disabled=rankedPending;
+}
+function clearRankedRun(){
+ cancelRankedLaunch();ranked=null;rankedResult.replaceChildren();
+}
+async function beginRanked(){
+ if(!rankedClient||rankedPending||document.hidden||!['ready','over'].includes(s.state))return;
+ const token=++rankedGeneration,mode=s.mode,original=s;
+ rankedPending=true;rankedButtonsReady();rankedMessage('Connecting to world records…');
+ try{
+  const next=await rankedClient.begin(mode);
+  if(token!==rankedGeneration||s!==original||document.hidden||!['ready','over'].includes(s.state))return;
+  reset(mode);ranked=next;s=next.state;notice=E.sector(s).brief;
+  typingHandoff=handheld||touch.matches;
+  if(typingHandoff)s.state='pause';
+  sound('launch');panel();previous=performance.now();
+  if(typingHandoff)$('launch').focus({preventScroll:true});else focusKeys();
+ }catch{
+  if(token===rankedGeneration)rankedMessage('Ranked flight unavailable. Practice is still available.');
+ }finally{
+  if(token===rankedGeneration){rankedPending=false;rankedButtonsReady();}
+ }
+}
+rankedButtons.forEach(b=>b.addEventListener('click',beginRanked));
+function loadRankedBoard(button,board){
+ button.addEventListener('click',()=>{if(rankedClient)window.GlyphRankedUI.display(board,rankedClient,s.mode);});
+}
+loadRankedBoard($('commandRecords'),$('commandRecordBoard'));
+loadRankedBoard($('afterRecords'),$('afterRecordBoard'));
+if(rankedClient)$('commandRankedControls').hidden=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const reticle=window.GlyphReticle;
 const field=$('field'),viewport=$('canopyView'),overlay=$('overlay'),sectorBoard=$('sectorBoard'),berthPanel=overlay.querySelector('.panel'), scoreboard=viewport.querySelector('.rack'), lockHud=$('lockOverlay');
@@ -61,7 +108,7 @@ musicButton.addEventListener('click',e=>{
 });
 function commandState(){return {mode:s.mode,theme:themeId,sound:audio,music:wantsScore,track:scoreCue.hidden?'':scoreCue.textContent};}
 function syncCommand(){if(command)command.sync(commandState());}
-function reset(mode){steerKeys.clear();s=E.make(mode);flightSeed=(Math.random()*4294967296)>>>0;ambientRng=V.rng(flightSeed);traffic=null;trafficWave=0;trafficNext=4;fx=[];grenades=[];particles=[];wrong=0;notice='';dockNotice='';service=null;pulseFx=null;}
+function reset(mode){clearRankedRun();steerKeys.clear();s=E.make(mode);flightSeed=(Math.random()*4294967296)>>>0;ambientRng=V.rng(flightSeed);traffic=null;trafficWave=0;trafficNext=4;fx=[];grenades=[];particles=[];wrong=0;notice='';dockNotice='';service=null;pulseFx=null;}
 const gunButtons={q:$('weaponQ'),e:$('weaponE')},ultButton=$('ultimate'),pips=[...ultButton.querySelectorAll('.ultimate-pips i')];
 const touch=matchMedia('(any-pointer: coarse)');
 const handheld=isHandheld(navigator,q=>matchMedia(q).matches);
@@ -123,7 +170,7 @@ field.addEventListener('pointerdown',e=>{
 },true);
 function gravityBreaker(){
  if(s.state!=='run')return;
- const a=E.ultimate(s);
+ const a=ranked?ranked.action('gravity',null):E.ultimate(s);
  if(!a.ok){
   notice=a.reason==='no target'?'Gravity Breaker needs a contact':a.reason==='empty'?'Gravity Breaker depleted':'Gravity field already active';
   sound('denied');hud();return;
@@ -149,7 +196,7 @@ function updateWeapons(){
  }
 }
 function fire(id){
- const a=E.attack(s,id);
+ const a=ranked?ranked.action('attack',id):E.attack(s,id);
  if(!a.ok){if(a.reason==='no target')notice='No contact in range';else if(a.reason==='recharging')notice=E.attacks[id].name+' recharging';sound('denied');hud();return;}
  sound(Armory.sounds[loadout.frame]);sound(id==='q'?'burst':'grenade');
  const orig=E.pilotX(s,reduced.matches);
@@ -198,7 +245,7 @@ function panel(){
  } else if(mode==='pause'){
   const elapsed=Math.floor(s.time), clock=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
   lineText('signal','FLIGHT CLOCK '+clock);lineText('headline','Time stopped');
-  lineText('instruction',typingHandoff?'Tap to open the keyboard and start the next wave.':inspection?'Flight is paused. Resume when you’re ready.':'Press Esc or resume.');lineText('launch',typingHandoff?'Type & resume':'Resume flight');
+  lineText('instruction',typingHandoff?(ranked&&s.wave===1?'Tap to open the keyboard and start ranked flight.':'Tap to open the keyboard and start the next wave.'):inspection?'Flight is paused. Resume when you’re ready.':'Press Esc or resume.');lineText('launch',typingHandoff?'Type & resume':'Resume flight');
  }
  else if(mode==='over'){lineText('signal','AFTER-ACTION REPORT');lineText('headline','Signal lost.');lineText('instruction',s.score.toLocaleString()+' points · '+s.kills+' intercepted · '+E.accuracy(s)+'% accuracy · '+s.bestCombo+' best streak');lineText('launch','Fly again');}
  else if(mode==='ready'){lineText('signal','INCOMING TRANSMISSION');$('headline').replaceChildren('Type to defend',document.createElement('br'),'the relay.');lineText('instruction','Type an approaching word to lock on and steer toward it. Finish it before it reaches the canopy. Dock after every third wave.');lineText('launch','Launch');}
@@ -206,6 +253,9 @@ function panel(){
  $('resumeAtlas').hidden=view!=='flightAtlas';$('resumeContacts').hidden=view!=='flightContacts';
  if(!berth)$('armory').open=false;
  if(!berth)berthPanel.scrollTop=0;
+ rankedReady.hidden=!rankedClient||mode!=='over';
+ rankedResult.hidden=mode!=='over'||!ranked;
+ if(mode!=='over')$('afterRecordBoard').replaceChildren();
  if(mode==='ready')showReady();else command?.hide();
 }
 function auditionShot(){
@@ -255,6 +305,7 @@ $('hullOptions').addEventListener('click',e=>{
  drawRefit();sound('hull');
 });
 function enterHangar(){
+ cancelRankedLaunch();
  if(s.state==='ready'){s.state='hangar';service=null;sound('open');panel();$('hangarBack').focus({preventScroll:true});}
 }
 $('hangarDemo').addEventListener('click',enterHangar);
@@ -301,7 +352,7 @@ function drawShop(){
 }
 $('offers').addEventListener('click',e=>{
  const b=e.target.closest('[data-boost]');if(s.state!=='dock'||!b||serviceBusy())return;
- const id=b.dataset.boost;if(!E.buy(s,id))return;
+ const id=b.dataset.boost;if(!(ranked?ranked.action('buy',id):E.buy(s,id)))return;
  dockNotice=E.boosts[id].name+' installed';service={id,progress:0};redraw=true;
  lineText('shopFeed',(service?'Service started: '+E.boosts[id].name:dockNotice)+'. '+s.credits+' credits remaining.');
  sound(id==='repair'?'repair':id==='shield'?'shield':id==='stasis'?'stasis':'buy');drawShop();hud();
@@ -313,7 +364,7 @@ function leaveHangar(){if(s.state!=='hangar')return;service=null;s.state='ready'
 $('hangarBack').addEventListener('click',leaveHangar);
 function completeDeparture(){
  if(document.hidden)return;
- departure=null;s.state='dock';E.depart(s);notice=E.sector(s).brief;
+ departure=null;s.state='dock';if(ranked)ranked.action('depart',null);else E.depart(s);notice=E.sector(s).brief;
  // Mobile browsers may reject focus after an asynchronous animation.
  // Hold the next wave until a fresh gesture can open the keyboard.
  typingHandoff=handheld||touch.matches;s.state=typingHandoff?'pause':'run';panel();
@@ -350,7 +401,10 @@ function inspectFlight(id){
  const other=id==='flightAtlas'?'flightContacts':'flightAtlas';$(other).open=false;
  if(s.state==='run'||s.state==='pause'){inspection=id;holdFlight(false);panel();}
 }
-function end(){sound('end');storage.set(s.mode,Math.max(s.score,storage.get(s.mode)));panel();$('launch').focus({preventScroll:true});}
+function end(){sound('end');storage.set(s.mode,Math.max(s.score,storage.get(s.mode)));panel();
+ if(ranked&&s.score>0)window.GlyphRankedUI.entry(rankedResult,ranked);
+ else if(ranked)rankedResult.textContent='Ranked score not eligible: intercept a contact to post a record.';
+ $('launch').focus({preventScroll:true});}
 $('launch').addEventListener('click',launch);$('pause').addEventListener('click',pause);
 $('modeList').addEventListener('click',e=>{const mode=e.target.dataset.mode;if(mode&&(s.state==='ready'||s.state==='over')){reset(mode);sound('select');panel();}});
 $('audio').addEventListener('click',()=>{
@@ -389,7 +443,7 @@ input.addEventListener('input',e=>{
 });
 input.addEventListener('compositionend',()=>{input.value='';});
 field.addEventListener('pointerdown',e=>{if(!handheld&&s.state==='run'&&!e.target.closest('button,input,a,summary,select,label'))focusKeys();});
-function consume(c){const hit=E.key(s,c);if(!hit)return;notice='';event(hit);hud();}
+function consume(c){const hit=ranked?ranked.action('key',c):E.key(s,c);if(!hit)return;notice='';event(hit);hud();}
 function burst(e,big){if(reduced.matches)return;const count=big?17:5;
  for(let i=0;i<count;i++){let angle=Math.random()*6.283,v=.03+Math.random()*.21;particles.push({x:e.x,y:e.y,dx:Math.cos(angle)*v,dy:Math.sin(angle)*v,a:.21+Math.random()*.38,c:big?'#ffc782':'#8debd5'});}if(particles.length>160)particles.splice(0,particles.length-160);
 }
@@ -557,7 +611,7 @@ function tick(now){const dt=previous?Math.min(.05,(now-previous)/1000):0;previou
  if(s.state!=='pause'&&fade<1)fade=Math.min(1,fade+dt*(reduced.matches?50:1.55));
  if(s.state==='departing'&&!document.hidden){departure=reduced.matches?1:Math.min(1,departure+dt/1.55);redraw=true;if(departure>=1)completeDeparture();}
  else if(s.state==='run'){
-  for(const e of E.advance(s,dt))event(e);
+  for(const e of (ranked?ranked.advance(dt):E.advance(s,dt)))event(e);
   if(s.state==='run'){E.helm(s,dt,steerAxis(),reduced.matches);updateTraffic(dt);}
   if(s.state==='over')end();
   fx=fx.filter(f=>{f.t+=dt;if(f.t<f.duration)return true;burst(f,f.heavy||f.impact);return false;});

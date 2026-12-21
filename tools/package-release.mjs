@@ -11,10 +11,10 @@ const cwd=fileURLToPath(new URL('..',import.meta.url));
 const allowed=new Set(`
 README.md LICENSE LICENSE.md LICENSE.txt NOTICE NOTICE.md CHANGELOG.md RELEASE.md
 armory.test.cjs debris.test.cjs dock-visual.test.cjs engine.test.cjs flight-tools.test.cjs release-package.test.cjs
-reticle.test.cjs score.test.cjs sfx.test.cjs startup.test.cjs ultimate-fx.test.cjs ultimate.test.cjs
+ranked-integration.test.cjs reticle.test.cjs score.test.cjs sfx.test.cjs startup.test.cjs ultimate-fx.test.cjs ultimate.test.cjs
 tools/package-release.mjs tools/render_title.py tools/render_score.py
 dist/index.html dist/style.css dist/armory.js dist/boot.js dist/command.js dist/dock.js
-dist/debris.js dist/engine.js dist/flight-tools.js dist/game.js dist/hulls.js dist/reticle.js dist/score.js dist/sfx.js
+dist/debris.js dist/engine.js dist/flight-tools.js dist/game.js dist/hulls.js dist/reticle.js dist/replay.js dist/ranked-client.js dist/ranked-ui.js dist/score.js dist/sfx.js
 dist/ultimate-fx.js dist/voyage.js dist/font/OFL.txt dist/font/Raleway_700Bold_Italic.ttf
 dist/score/coda.mp3 dist/score/dock.mp3 dist/score/flight.mp3 dist/score/gravity-well.mp3 dist/score/surge.mp3
 `.trim().split(/\s+/));
