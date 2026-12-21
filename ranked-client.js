@@ -22,10 +22,13 @@ function create(engine,api,fetcher=root.fetch.bind(root)){
   const run=await request('/runs',{version:R.version,mode});
   if(run.version!==R.version||run.mode!==mode||typeof run.ticket!=='string'||!/^[a-f0-9]{48}$/.test(run.ticket))throw new Error('Invalid ranked response');
   const state=R.start(engine,mode,run.seed), actions=[];
-  let accum=0,ticks=0,lastTick=-1,within=0,invalid=false,submitting=false,submitted=false;
-  return {state,advance(dt){
+  let accum=0,ticks=0,lastTick=-1,within=0,invalid=false,timingInterrupted=false,submitting=false,submitted=false;
+  return {state,get timingInterrupted(){return timingInterrupted;},advance(dt){
    if(state.state!=='run'||!Number.isFinite(dt)||dt<0)return [];
-   accum+=Math.min(.05,dt);
+   // Catch up through brief stalls without dropping elapsed ranked time.
+   // A long stall preserves local play but makes this run ineligible.
+   if(dt>.25)timingInterrupted=true;
+   accum+=timingInterrupted?Math.min(.05,dt):dt;
    const out=[];
    while(accum>=R.step&&state.state==='run'){
     accum-=R.step;ticks++;
@@ -39,9 +42,10 @@ function create(engine,api,fetcher=root.fetch.bind(root)){
    if(result===false||result?.ok===false)return result;
    if(lastTick!==ticks){lastTick=ticks;within=0;}
    if(++within>4||actions.length>=R.maxActions)invalid=true;
-   if(!invalid)actions.push([ticks,op,value]);
+   if(!invalid&&!timingInterrupted)actions.push([ticks,op,value]);
    return result;
   },async submit(initials){
+   if(timingInterrupted)throw new Error('Browser timing was interrupted; this result is local only');
    if(state.state!=='over'||invalid||submitting||submitted)throw new Error('Ranked run unavailable');
    if(!/^[A-Z]{3}$/.test(initials))throw new Error('Use exactly three A–Z initials');
    submitting=true;

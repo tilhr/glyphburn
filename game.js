@@ -22,6 +22,7 @@ function rankedButtonsReady(){
 }
 function clearRankedRun(){
  cancelRankedLaunch();ranked=null;rankedResult.replaceChildren();
+ for(const id of ['commandRecordBoard','afterRecordBoard'])window.GlyphRankedUI?.clear($(id));
 }
 async function beginRanked(){
  if(!rankedClient||rankedPending||document.hidden||!['ready','over'].includes(s.state))return;
@@ -221,7 +222,7 @@ function hud(){
  lineText('score',String(s.score).padStart(6,'0'));lineText('wave',String(s.wave).padStart(2,'0'));
  lineText('credits',String(s.credits));lineText('routeName',V.route(s.wave).name.toUpperCase()+(V.circuit(s.wave)>1?' · LEG '+V.circuit(s.wave):''));lineText('trafficName',traffic&&V.position(traffic,reduced.matches).alpha>.35?'CIVILIAN · '+traffic.label.toUpperCase():'');lineText('sectorName',E.sector(s).name.toUpperCase());lineText('boostStatus',[s.shield?'DEFLECTOR ARMED':'',s.stasisWave===s.wave&&s.wave>0?'STASIS ACTIVE':''].filter(Boolean).join(' · '));lineText('hull',s.hull+' / '+s.config.hull);lineText('accuracy',E.accuracy(s)+'%');lineText('wpm',s.time>=5?String(E.wpm(s)):'–');
  lineText('steerMode',reduced.matches?'STEADY VIEW':steerAxis()?'MANUAL HELM':s.lock?'TRACKING CONTACT':'TRACKING ASSIST');
- lineText('flightStatus',s.state==='run'?(s.gap>0?'WAVE CLEAR':s.combo>1?s.combo+'× STREAK':'LIVE INTERCEPT'):s.state==='pause'?'HOLD':s.state==='over'?'SIGNAL LOST':s.state==='dock'?'DOCKED':s.state==='departing'?'DEPARTING':s.state==='hangar'?'HANGAR':'STANDBY');
+ lineText('flightStatus',s.state==='run'&&ranked?.timingInterrupted?'UNRANKED · LOCAL ONLY':s.state==='run'?(s.gap>0?'WAVE CLEAR':s.combo>1?s.combo+'× STREAK':'LIVE INTERCEPT'):s.state==='pause'?'HOLD':s.state==='over'?'SIGNAL LOST':s.state==='dock'?'DOCKED':s.state==='departing'?'DEPARTING':s.state==='hangar'?'HANGAR':'STANDBY');
  const t=s.targets.find(e=>e.id===s.lock), word=$('targetWord'); const key=t?t.word+'|'+s.pos:s.state+'|'+notice;
  if(word.dataset.key!==key){
   word.dataset.key=key;word.replaceChildren();
@@ -410,7 +411,8 @@ function inspectFlight(id){
  if(s.state==='run'||s.state==='pause'){inspection=id;holdFlight(false);panel();}
 }
 function end(){sound('end');storage.set(s.mode,Math.max(s.score,storage.get(s.mode)));panel();
- if(ranked&&s.score>0)window.GlyphRankedUI.entry(rankedResult,ranked);
+ if(ranked?.timingInterrupted)rankedResult.textContent='The browser stalled during flight. This score is saved locally and can’t be posted to world records.';
+ else if(ranked&&s.score>0)window.GlyphRankedUI.entry(rankedResult,ranked);
  else if(ranked)rankedResult.textContent='Ranked score not eligible: intercept a contact to post a record.';
  const headline=$('headline');headline.tabIndex=-1;headline.focus({preventScroll:true});}
 $('launch').addEventListener('click',launch);$('pause').addEventListener('click',pause);
@@ -614,12 +616,12 @@ function paint(){
   ctx.fillStyle=live?art.trim:art.ink;ctx.fillText(rest,left+pad+ctx.measureText(done).width,tY);
  }
 }
-function tick(now){const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;
+function tick(now){const elapsed=previous?Math.max(0,(now-previous)/1000):0,dt=Math.min(.05,elapsed);previous=now;
  if(s.state==='ready'&&!reduced.matches)menuSkyTime+=dt;
  if(s.state!=='pause'&&fade<1)fade=Math.min(1,fade+dt*(reduced.matches?50:1.55));
  if(s.state==='departing'&&!document.hidden){departure=reduced.matches?1:Math.min(1,departure+dt/1.55);redraw=true;if(departure>=1)completeDeparture();}
  else if(s.state==='run'){
-  for(const e of (ranked?ranked.advance(dt):E.advance(s,dt)))event(e);
+  for(const e of (ranked?ranked.advance(elapsed):E.advance(s,dt)))event(e);
   if(s.state==='run'){E.helm(s,dt,steerAxis(),reduced.matches);updateTraffic(dt);}
   if(s.state==='over')end();
   fx=fx.filter(f=>{f.t+=dt;if(f.t<f.duration)return true;burst(f,f.heavy||f.impact);return false;});
