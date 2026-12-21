@@ -531,3 +531,5 @@ html[data-handheld] .field .tx .flight-input{position:fixed;inset:calc(var(--typ
 .field[data-mobile-typing] .mobile-keyboard{justify-self:center}
 .field[data-keyboard-tight] .tx :is(.weapon-key,.ultimate-key,.mobile-keyboard){min-height:36px;padding-block:.12rem}
 .field[data-keyboard-tight] .rack div{padding-block:.12rem}
+
+.ranked-controls[hidden]{display:none}.ranked-controls{font-size:.84rem;margin-block:.6rem;min-width:0}.ranked-controls button{margin-bottom:.35rem}.ranked-controls ol{max-height:10rem;overflow:auto;padding-inline-start:2rem;scrollbar-width:thin}.ranked-controls input{width:5ch;text-transform:uppercase;margin-inline:.45rem}.ranked-controls [role=status]{overflow-wrap:anywhere}

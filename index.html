@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual"><meta name="robots" content="noindex,nofollow"><meta name="description" content="An original arcade game controlled by typing."><title>Glyphburn</title><link rel="stylesheet" href="style.css?v=mobile-1"><script src="boot.js" defer></script><script src="engine.js?v=gravity-breaker" defer></script><script src="voyage.js" defer></script><script src="dock.js?v=full-runway" defer></script><script src="hulls.js" defer></script><script src="score.js?v=gravity-well" defer></script><script src="ultimate-fx.js" defer></script><script src="command.js?v=gravity-breaker" defer></script><script src="sfx.js?v=projectile-voices" defer></script><script src="armory.js?v=projectile-voices" defer></script><script src="reticle.js" defer></script><script src="flight-tools.js" defer></script><script src="debris.js" defer></script><script src="game.js?v=mobile-1" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual"><meta name="glyphburn-score-origin" content="https://glyphburn-world-records.tyler-j-rodgers.workers.dev"><meta name="robots" content="noindex,nofollow"><meta name="description" content="An original arcade game controlled by typing."><title>Glyphburn</title><link rel="stylesheet" href="style.css?v=ranked-1"><script src="boot.js" defer></script><script src="engine.js?v=gravity-breaker" defer></script><script src="voyage.js" defer></script><script src="dock.js?v=full-runway" defer></script><script src="hulls.js" defer></script><script src="score.js?v=gravity-well" defer></script><script src="ultimate-fx.js" defer></script><script src="command.js?v=gravity-breaker" defer></script><script src="sfx.js?v=projectile-voices" defer></script><script src="armory.js?v=projectile-voices" defer></script><script src="reticle.js" defer></script><script src="flight-tools.js" defer></script><script src="debris.js" defer></script><script src="replay.js" defer></script><script src="ranked-client.js" defer></script><script src="ranked-ui.js" defer></script><script src="game.js?v=ranked-1" defer></script></head>
 <body>
 <div id="bootScreen" class="boot-screen" aria-label="Loading Glyphburn">
  <div class="boot-core">
@@ -41,7 +41,7 @@
     <div class="refit-heading"><div><span>HULL RACK</span><strong>Free cosmetic refit</strong></div><output id="hullStatus" aria-live="polite"></output></div>
     <div class="hull-options" id="hullOptions" role="group" aria-label="Choose a ship design"></div>
    </div>
-   <div class="panel-actions"><button class="launch" id="launch">Launch</button><span id="nextDestination" hidden></span><button id="hangarDemo" class="hangar-demo" type="button">Preview hangar</button></div>
+   <div class="panel-actions"><button class="launch" id="launch">Launch</button><span id="nextDestination" hidden></span><button id="hangarDemo" class="hangar-demo" type="button">Preview hangar</button></div><div id="rankedResult" class="ranked-controls" hidden></div><div id="rankedReady" class="ranked-controls" hidden><button id="rankedAgain" type="button">Start ranked flight</button> <button id="afterRecords" type="button">World records</button><div id="rankedRetryStatus" role="status"></div><div id="afterRecordBoard"></div></div>
    <div id="record" class="record">LOCAL BEST · 0</div>
   </div></div>
   <div id="departureReadout" class="departure-readout" hidden role="status"><span>DEPARTURE CONTROL</span><strong>Cleared for launch</strong></div>
@@ -95,7 +95,7 @@
      <button type="button" data-brief-mode="arcade" aria-pressed="true">Arcade</button>
      <button type="button" data-brief-mode="ace" aria-pressed="false">Ace</button>
     </fieldset>
-    <div class="command-actions"><button id="commandLaunch" type="button" autofocus>Launch flight</button><button id="commandHangar" type="button">Preview hangar</button></div>
+    <div class="command-actions"><button id="commandLaunch" type="button" autofocus>Practice flight</button><button id="commandHangar" type="button">Preview hangar</button></div><div id="commandRankedControls" class="ranked-controls" hidden><button id="commandRanked" type="button">Start ranked flight</button> <button id="commandRecords" type="button">World records</button><div id="rankedLaunchStatus" role="status"></div><div id="commandRecordBoard"></div></div>
    </section>
    <section class="command-guide" aria-labelledby="guideTitle">
     <header><span>FLIGHT BRIEF</span><span id="guideIndex">01 / 03</span></header>
