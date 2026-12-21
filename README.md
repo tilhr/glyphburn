@@ -8,6 +8,14 @@ The first six sectors have different encounter mixes; later circuits increase th
 
 From the repository root, run all checks with `node --test`.
 
+## World records
+
+[Play Glyphburn](https://tilhr.github.io/glyphburn/) · [Public standings on GitHub](https://github.com/tilhr/glyphburn/blob/records/WORLD_RECORDS.md)
+
+Choose **Start ranked flight** to compete and submit three A–Z initials after a scoring run ends. Initials and results are public; use an arcade alias, not private information. Rankings are separate for Cadet, Arcade, and Ace. The board keeps the top 20 per difficulty. Practice flights and their local bests are not uploaded.
+
+The game reads the live standings. GitHub mirrors the same standings hourly when they change and may lag. Server-side replay verifies the score under the game rules; it doesn't verify who played or whether play was human.
+
 Q fires a burst at up to three contacts; E detonates a pulse near the closest contact. When typing a locked word, Q and E remain letters. Use Alt+Q / Alt+E or the weapon buttons to attack mid-word. Both attacks recharge in active flight and don't affect typing accuracy.
 
 ## Flight themes and journey

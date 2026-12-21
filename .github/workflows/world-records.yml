@@ -1,0 +1,37 @@
+name: Mirror public world records
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+permissions:
+  contents: write
+concurrency:
+  group: glyphburn-world-records
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.repository == 'tilhr/glyphburn'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate and render public standings
+        env:
+          GLYPHBURN_RECORDS_ORIGIN: https://glyphburn-world-records.tyler-j-rodgers.workers.dev
+        run: python3 scripts/export-world-records.py > "$RUNNER_TEMP/WORLD_RECORDS.md"
+      - name: Publish only when standings change
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          route="repos/$GITHUB_REPOSITORY/contents/WORLD_RECORDS.md"
+          current=$(gh api "$route?ref=records")
+          sha=$(jq -er .sha <<< "$current")
+          jq -er .content <<< "$current" | base64 -d > "$RUNNER_TEMP/previous.md"
+          if cmp -s "$RUNNER_TEMP/previous.md" "$RUNNER_TEMP/WORLD_RECORDS.md"; then exit 0; fi
+          base64 -w 0 "$RUNNER_TEMP/WORLD_RECORDS.md" > "$RUNNER_TEMP/record-content"
+          jq -n --arg sha "$sha" --rawfile content "$RUNNER_TEMP/record-content" \
+            '{branch:"records",message:"Refresh public Glyphburn world records",sha:$sha,content:$content}' \
+            | gh api --method PUT --input - "$route" --silent
