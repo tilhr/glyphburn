@@ -40,7 +40,7 @@ test('ranked client makes no default network request and submits a replay the sa
 test('entry point orders ranked modules and keeps opt-in controls hidden without configuration',()=>{
  const html=readFileSync(require.resolve('./dist/index.html'),'utf8');
  assert.match(html,/<meta name="glyphburn-score-origin" content="[^"]*">/);
- assert.match(html,/<script src="replay\.js" defer><\/script><script src="ranked-client\.js" defer><\/script><script src="ranked-ui\.js" defer><\/script><script src="game\.js/);
+ assert.match(html,/<script src="replay\.js" defer><\/script><script src="ranked-client\.js" defer><\/script><script src="ranked-ui\.js(?:\?[^"]*)?" defer><\/script><script src="game\.js/);
  assert.match(html,/id="commandRankedControls" class="ranked-controls" hidden/);
  assert.match(html,/id="rankedReady" class="ranked-controls" hidden/);
 });

@@ -247,7 +247,15 @@ function panel(){
   lineText('signal','FLIGHT CLOCK '+clock);lineText('headline','Time stopped');
   lineText('instruction',typingHandoff?(ranked&&s.wave===1?'Tap to open the keyboard and start ranked flight.':'Tap to open the keyboard and start the next wave.'):inspection?'Flight is paused. Resume when you’re ready.':'Press Esc or resume.');lineText('launch',typingHandoff?'Type & resume':'Resume flight');
  }
- else if(mode==='over'){lineText('signal','AFTER-ACTION REPORT');lineText('headline','Signal lost.');lineText('instruction',s.score.toLocaleString()+' points · '+s.kills+' intercepted · '+E.accuracy(s)+'% accuracy · '+s.bestCombo+' best streak');lineText('launch','Fly again');}
+ else if(mode==='over'){
+  lineText('signal',(ranked?'RANKED':'PRACTICE')+' / AFTER-ACTION REPORT');lineText('headline','Signal lost.');
+  $('instruction').replaceChildren(...[
+   [s.score.toLocaleString(),'Score'],[s.wave,'Wave'],[s.kills,'Intercepted'],[E.accuracy(s)+'%','Accuracy'],[s.bestCombo,'Best streak']
+  ].map(([value,label])=>{
+   const stat=document.createElement('span'), number=document.createElement('strong'), caption=document.createElement('small');
+   number.textContent=value;caption.textContent=label;stat.append(number,caption);return stat;
+  }));lineText('launch','Practice again');
+ }
  else if(mode==='ready'){lineText('signal','INCOMING TRANSMISSION');$('headline').replaceChildren('Type to defend',document.createElement('br'),'the relay.');lineText('instruction','Type an approaching word to lock on and steer toward it. Finish it before it reaches the canopy. Dock after every third wave.');lineText('launch','Launch');}
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s.mode)));hud();
  $('resumeAtlas').hidden=view!=='flightAtlas';$('resumeContacts').hidden=view!=='flightContacts';
@@ -404,7 +412,7 @@ function inspectFlight(id){
 function end(){sound('end');storage.set(s.mode,Math.max(s.score,storage.get(s.mode)));panel();
  if(ranked&&s.score>0)window.GlyphRankedUI.entry(rankedResult,ranked);
  else if(ranked)rankedResult.textContent='Ranked score not eligible: intercept a contact to post a record.';
- $('launch').focus({preventScroll:true});}
+ const headline=$('headline');headline.tabIndex=-1;headline.focus({preventScroll:true});}
 $('launch').addEventListener('click',launch);$('pause').addEventListener('click',pause);
 $('modeList').addEventListener('click',e=>{const mode=e.target.dataset.mode;if(mode&&(s.state==='ready'||s.state==='over')){reset(mode);sound('select');panel();}});
 $('audio').addEventListener('click',()=>{

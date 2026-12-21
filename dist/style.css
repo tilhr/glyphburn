@@ -533,3 +533,60 @@ html[data-handheld] .field .tx .flight-input{position:fixed;inset:calc(var(--typ
 .field[data-keyboard-tight] .rack div{padding-block:.12rem}
 
 .ranked-controls[hidden]{display:none}.ranked-controls{font-size:.84rem;margin-block:.6rem;min-width:0}.ranked-controls button{margin-bottom:.35rem}.ranked-controls ol{max-height:10rem;overflow:auto;padding-inline-start:2rem;scrollbar-width:thin}.ranked-controls input{width:5ch;text-transform:uppercase;margin-inline:.45rem}.ranked-controls [role=status]{overflow-wrap:anywhere}
+
+/* Game over: a score deck, separate from the flight and hangar menus. */
+#overlay[data-scene=over]{align-items:safe center;display:flex;overflow:auto;padding:clamp(.48rem,2vw,1rem)}
+#overlay[data-scene=over][hidden]{display:none}
+#overlay[data-scene=over] .panel{
+ width:min(100%,35rem);max-height:none;margin:auto;padding:clamp(.75rem,2vw,1.25rem);
+ text-align:left;clip-path:none;border:1px solid var(--rim);border-top:3px solid var(--trim);
+ background:linear-gradient(155deg,var(--hud),var(--deck) 85%);box-shadow:4px 5px 0 #03050bb9;
+}
+#overlay[data-scene=over] .panel::after{display:none}
+#overlay[data-scene=over] h2{margin:.28rem 0 .58rem;font-size:clamp(1.55rem,5vw,2.4rem);line-height:1}
+#overlay[data-scene=over] #instruction{
+ display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:1px;
+ margin:0 0 .7rem;max-width:none;background:var(--rim);border:1px solid var(--rim)
+}
+#overlay[data-scene=over] #instruction span{display:flex;flex-direction:column;justify-content:center;padding:.38rem .45rem;background:var(--deck);min-width:0}
+#overlay[data-scene=over] #instruction strong{font:700 clamp(.92rem,2.5vw,1.28rem)/1.05 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+#overlay[data-scene=over] #instruction span:first-child strong{color:var(--trim)}
+#overlay[data-scene=over] #instruction small{margin-top:.24rem;color:var(--soft);font-size:.69rem;line-height:1.05}
+#overlay[data-scene=over] .ranked-controls{margin-block:.4rem}
+#overlay[data-scene=over] :is(.panel-actions,#rankedReady,.modes) button{min-height:44px;margin-bottom:0}
+#overlay[data-scene=over] #launch{background:transparent;color:var(--ink);border-color:var(--rim)}
+#overlay[data-scene=over] #record{margin-top:.48rem}
+.record-entry{padding:.62rem .7rem;border:1px solid var(--rim);border-left:3px solid var(--trim);background:color-mix(in srgb,var(--deck) 78%,#050710)}
+.record-entry label{display:block;margin-bottom:.35rem;color:var(--trim);font:700 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.record-entry-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.record-entry .record-initials{
+ --cell:1.52ch;inline-size:calc(3 * var(--cell) + 4px);max-inline-size:100%;min-block-size:54px;
+ margin:0;padding:0 0 0 .26ch;letter-spacing:.52ch;color:var(--trim);caret-color:var(--trim);
+ font:700 clamp(1.65rem,4.8vw,2.1rem)/1 var(--mono);border:2px solid var(--rim);border-radius:0;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(var(--cell) - 1px),var(--rim) calc(var(--cell) - 1px) var(--cell)),#090c13;
+ box-shadow:inset 0 3px 0 #0008,0 2px 0 #0008;text-transform:uppercase;
+}
+.record-entry :is(input,button):focus-visible{outline:2px solid var(--trim);outline-offset:3px}
+.record-entry .record-entry-controls button{
+ min-height:44px;margin:0;padding:.46rem .68rem;border:1px solid var(--trim);
+ color:#13101a;background:var(--trim);border-radius:0;box-shadow:0 3px 0 #000b;
+ font:700 .75rem var(--mono)
+}
+.record-entry button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #000b}
+.record-entry button:disabled{opacity:.72;cursor:default}
+#overlay[data-scene=over] .record-entry p{margin:.42rem 0 0;color:var(--soft);font-size:.76rem;line-height:1.35}
+#overlay[data-scene=over] .record-entry .record-submit-state:not(:empty){color:var(--ink)}
+.record-submit-state:empty{margin:0!important}
+@media(max-width:425px){
+ #overlay[data-scene=over] #instruction{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #overlay[data-scene=over] #instruction span{grid-column:span 2;padding:.35rem .36rem}
+ #overlay[data-scene=over] #instruction span:nth-child(-n+2){grid-column:span 3}
+}
+#overlay[data-scene=over] #armory{display:none}
+#overlay[data-scene=over] .panel-actions{display:inline-flex;margin:.28rem .25rem .18rem 0;vertical-align:top}
+#overlay[data-scene=over] #rankedReady:not([hidden]){display:inline-block;max-inline-size:100%;margin:.28rem 0 .18rem;vertical-align:top}
+#overlay[data-scene=over] #rankedRetryStatus:empty,#overlay[data-scene=over] #afterRecordBoard:empty{display:none}
+@media(max-width:620px){
+ .field[data-scene=over] .canopy-view{height:auto;min-height:0}
+ #overlay[data-scene=over]{position:relative;inset:auto;overflow:visible}
+}
