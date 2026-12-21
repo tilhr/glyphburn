@@ -8,6 +8,8 @@
 
 New ranked runs publish replay-derived typing accuracy, interceptions, and best streak. A dash means the field was not recorded on an older score. The game does not publish individual keystrokes.
 
+Discord Activity: [Terms of Service](TERMS.md) · [Privacy Policy](PRIVACY.md)
+
 ## Take your first flight
 
 1. Pick **Cadet**, **Arcade**, or **Ace**. Use **Practice flight** to learn the cockpit without posting a score.
