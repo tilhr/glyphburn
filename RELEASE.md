@@ -1,8 +1,9 @@
-# Glyphburn v0.1.0-rc.2
-Public prerelease snapshot. The hosted game may include newer patches that are not in this archive.
+# Glyphburn v0.1.0-rc.3
+Public prerelease snapshot. Includes restyled launch and game-over menus, per-difficulty world-record views, and improved ranked timing. The hosted game may include later patches.
 
 Glyphburn is a browser typing arcade: lock incoming contacts by typing their words, break armor, conserve three Gravity Breaker charges, and stop at the service dock after each third wave.
 
+- The leaderboard labels the selected difficulty and clears stale results when it changes. Brief frame delays catch up in ranked play; a long interruption makes the result local-only. Existing records and the scoring rules are unchanged.
 - 30 destinations, four cockpit themes, four cosmetic hulls, and selectable projectile styles, colors, and trails.
 - Translucent command deck and hangar preview, three distinct service animations, and an original five-track score. Both sound controls are opt-in.
 - Flight Atlas and Incoming Contacts open with active flight paused. Contacts are readable as a list, including the current lock and remaining armor. Resume explicitly to continue.

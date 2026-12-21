@@ -40,7 +40,7 @@ test('ranked client makes no default network request and submits a replay the sa
 test('entry point orders ranked modules and keeps opt-in controls hidden without configuration',()=>{
  const html=readFileSync(require.resolve('./dist/index.html'),'utf8');
  assert.match(html,/<meta name="glyphburn-score-origin" content="[^"]*">/);
- assert.match(html,/<script src="replay\.js" defer><\/script><script src="ranked-client\.js" defer><\/script><script src="ranked-ui\.js(?:\?[^"]*)?" defer><\/script><script src="game\.js/);
+ assert.match(html,/<script src="replay\.js" defer><\/script><script src="ranked-client\.js(?:\?[^"]*)?" defer><\/script><script src="ranked-ui\.js(?:\?[^"]*)?" defer><\/script><script src="game\.js/);
  assert.match(html,/id="commandRankedControls" class="ranked-controls" hidden/);
  assert.match(html,/id="rankedReady" class="ranked-controls" hidden/);
 });
@@ -64,4 +64,44 @@ test('recorded ranks can clear three waves, buy a dock upgrade, undock, then ver
  assert.equal(s.state,'over');
  const verified=R.replay(E,{mode,seed},{ticks,actions});
  assert.equal(verified.score,s.score);assert.equal(verified.wave,4);
+});
+
+test('ranked clock stays consistent across normal and low frame rates; long stalls become local only',async()=>{
+ const window={GlyphReplay:R,fetch:async()=>{throw Error('unexpected network call')}};
+ runInNewContext(readFileSync(require.resolve('./dist/ranked-client.js'),'utf8'),{window,location:{href:'http://localhost/'},URL,AbortController,setTimeout,clearTimeout});
+ let posts=0;const mode='arcade';
+ const client=window.GlyphRanked.create(E,'http://localhost',async url=>{
+  if(url.pathname!=='/runs'){posts++;throw Error('unexpected score post');}
+  return {ok:true,json:async()=>({mode,version:R.version,seed:417,ticket:'1'.repeat(48)})};
+ });
+ const smooth=await client.begin(mode),low=await client.begin(mode),stalled=await client.begin(mode);
+ for(let i=0;i<120;i++)smooth.advance(R.step);
+ for(let i=0;i<20;i++)low.advance(.1);
+ assert.equal(low.state.time,smooth.state.time);
+ assert.equal(low.timingInterrupted,false);
+ stalled.state.state='pause';stalled.advance(15);
+ assert.equal(stalled.timingInterrupted,false);
+ stalled.state.state='run';stalled.advance(1);
+ assert.equal(stalled.timingInterrupted,true);
+ assert.equal(stalled.state.state,'run');
+ stalled.state.state='over';
+ await assert.rejects(stalled.submit('ABC'),/local only/);
+ assert.equal(posts,0);
+});
+
+test('world records show difficulty and suppress a response after the view is cleared',async()=>{
+ const window={};
+ const element=tag=>({tag,textContent:'',children:[],setAttribute(){},append(...v){this.children.push(...v)},replaceChildren(...v){this.children=v},contains(x){return this.children.includes(x)}});
+ runInNewContext(readFileSync(require.resolve('./dist/ranked-ui.js'),'utf8'),{window,document:{createElement:element}});
+ const board=element('div');let resolve;
+ const old=window.GlyphRankedUI.display(board,{leaderboard:()=>new Promise(r=>resolve=r)},'arcade');
+ assert.match(board.children[0].textContent,/Arcade/);
+ window.GlyphRankedUI.clear(board);
+ const fresh=window.GlyphRankedUI.display(board,{leaderboard:async()=>({mode:'cadet',records:[]})},'cadet');
+ resolve({mode:'arcade',records:[{initials:'OLD',score:5,wave:1}]});
+ await Promise.all([old,fresh]);
+ assert.match(board.children[0].textContent,/Cadet/);
+ assert.match(board.children[1].textContent,/No published records/);
+ await window.GlyphRankedUI.display(board,{leaderboard:async()=>({mode:'ace',records:[]})},'cadet');
+ assert.match(board.children[1].textContent,/unavailable/);
 });

@@ -4,7 +4,7 @@
 
 Report security issues affecting the current Glyphburn site, the source on main, the ranked score service, or release distribution. For ordinary gameplay defects or feature requests, use [GitHub Issues](https://github.com/tilhr/glyphburn/issues).
 
-The current hosted game is the supported build. The downloadable rc.2 prerelease is a fixed historical preview and does not receive in-place security patches.
+The current hosted game is the supported build. Downloadable prereleases are fixed snapshots and do not receive in-place patches. Check Releases for a later build.
 
 ## Report privately
 

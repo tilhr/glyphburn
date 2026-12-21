@@ -45,20 +45,24 @@ function entry(container,run,onAccepted){
  return section;
 }
 const pending=new WeakMap();
+const difficulties={cadet:'Cadet',arcade:'Arcade',ace:'Ace'};
+function clear(container){pending.delete(container);container.replaceChildren();}
+
 async function display(container,client,mode){
  const token={};pending.set(container,token);
+ const heading=make('h3',{class:'records-mode'},'World records · '+(difficulties[mode]||'Unknown difficulty'));
  const status=make('p',{role:'status'},'Loading records…');
- container.replaceChildren(status);
+ container.replaceChildren(heading,status);
  try{
   const result=await client.leaderboard(mode);
   if(pending.get(container)!==token||!container.contains(status))return;
-  if(!Array.isArray(result.records))throw new Error('Invalid leaderboard response');
+  if(result.mode!==mode||!Array.isArray(result.records))throw new Error('Invalid leaderboard response');
   const scores=result.records.slice(0,20).filter(row=>typeof row.initials==='string'&&/^[A-Z]{3}$/.test(row.initials)&&Number.isSafeInteger(row.score)&&row.score>0&&Number.isSafeInteger(row.wave)&&row.wave>0);
   if(!scores.length){status.textContent='No published records for this difficulty yet.';return;}
   const list=make('ol',{'aria-label':'Top twenty ranked records'});
   for(const record of scores)list.append(make('li',{},`${record.initials} · ${record.score.toLocaleString()} points · Wave ${record.wave}`));
-  container.replaceChildren(list);
+  container.replaceChildren(heading,list);
  }catch{if(pending.get(container)!==token||!container.contains(status))return;status.textContent='Leaderboard unavailable. Local play is still available.';}
 }
-root.GlyphRankedUI={entry,display};
+root.GlyphRankedUI={entry,display,clear};
 })(window);

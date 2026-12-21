@@ -631,3 +631,6 @@ html[data-handheld] .field .tx .flight-input{position:fixed;inset:calc(var(--typ
  background:repeating-linear-gradient(135deg,#ffd086 0 3px,transparent 3px 6px);opacity:.62
 }
 #commandDeck [data-menu=C] .launch-rank svg{width:18px;height:18px}
+
+.records-mode{font:800 .78rem/1.3 var(--mono);color:var(--trim);margin:.55rem 0 .33rem}
+#overlay[data-scene=over] .records-mode{margin:.45rem 0 .25rem}

@@ -2,7 +2,7 @@
 
 **A cockpit typing arcade.** Type incoming words to lock contacts and clear a path through 30 destinations. Keep your hull intact, fly three waves at a time, and refit between runs through deep space.
 
-[**Play in your browser**](https://tilhr.github.io/glyphburn/) · [**World records**](https://github.com/tilhr/glyphburn/blob/records/WORLD_RECORDS.md) · [**Download the public prerelease**](https://github.com/tilhr/glyphburn/releases/tag/v0.1.0-rc.2)
+[**Play in your browser**](https://tilhr.github.io/glyphburn/) · [**World records**](https://github.com/tilhr/glyphburn/blob/records/WORLD_RECORDS.md) · [**Download the public prerelease**](https://github.com/tilhr/glyphburn/releases)
 
 ![Glyphburn’s Cartridge 87 launch deck, with the pixel-skull ranked key and a terminal-style flight brief](docs/media/launch-deck.webp)
 
@@ -45,7 +45,7 @@
 
 ## World records
 
-Choose **Start ranked flight** to compete. After a scoring run ends, enter three A–Z initials and submit explicitly. Initials and scores are public, including in the [GitHub mirror](https://github.com/tilhr/glyphburn/blob/records/WORLD_RECORDS.md); an arcade alias is fine. Each difficulty has its own top 20. Practice scores stay in your browser.
+Choose **Start ranked flight** to compete. After a scoring run ends, enter three A–Z initials and submit explicitly. Initials and scores are public, including in the [GitHub mirror](https://github.com/tilhr/glyphburn/blob/records/WORLD_RECORDS.md); an arcade alias is fine. Each difficulty has its own top 20. Practice scores stay in your browser. If a ranked flight is interrupted by a long browser stall, it can finish as a local-only result.
 
 The game reads live standings. GitHub mirrors them hourly when results change and may lag. The server replays recorded game inputs to verify a submitted result against the rules. It does **not** certify who played or whether a human entered the inputs.
 
@@ -66,6 +66,6 @@ Open **http://127.0.0.1:8000/** and choose Practice. In a Git checkout, run the 
 | [tools/](tools/) | Reproducible release packager and soundtrack source |
 | [Security policy](SECURITY.md) | Private reporting instructions and supported builds |
 
-The live game tracks the deployed build. The downloadable **rc.2** archive is a fixed older snapshot and does not include later live changes. [Open the release notes](https://github.com/tilhr/glyphburn/releases/tag/v0.1.0-rc.2) for its scope.
+The live game tracks the deployed build. Each downloadable prerelease is a fixed snapshot; see the [release notes](https://github.com/tilhr/glyphburn/releases) for the changes and scope.
 
 Created by [tilhr](https://github.com/tilhr). The bundled Raleway font is distributed under its [SIL Open Font License](dist/font/OFL.txt).
