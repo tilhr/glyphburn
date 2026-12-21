@@ -25,7 +25,12 @@ function sample(seed,mode){
 test('seeded completed game score is independently recomputed; truncated or invalid replay rejected',()=>{
  const mode='arcade',seed=42;
  const sampleRun=sample(seed,mode);
- assert.equal(R.replay(E,{mode,seed},sampleRun).score,sampleRun.score);
+ assert.deepEqual(R.replay(E,{mode,seed},sampleRun),
+  {score:sampleRun.score,wave:1,ticks:sampleRun.ticks,accuracy:100,interceptions:1,bestStreak:1});
+ const first=R.start(E,mode,seed).targets[0].word;
+ const wrong=first[0]==='z'?'y':'z';
+ const withMiss=R.replay(E,{mode,seed},{...sampleRun,actions:[[0,'key',wrong],...sampleRun.actions]});
+ assert.equal(withMiss.accuracy,Math.round(first.length/(first.length+1)*100));
  assert.throws(()=>R.replay(E,{mode,seed},{...sampleRun,ticks:sampleRun.ticks-1}));
  assert.throws(()=>R.replay(E,{mode,seed},{...sampleRun,ticks:sampleRun.ticks+1}));
  assert.throws(()=>R.replay(E,{mode,seed},{...sampleRun,actions:[[0,'buy','stasis']]}));
@@ -60,12 +65,12 @@ test('HTTP runs, completed score, duplicate, forged score, leaderboard and disk 
   assert.equal((await req('/scores',{...body,initials:'<X>'})).status,400);
   const accepted=await req('/scores',body);
   assert.equal(accepted.status,201);
-  assert.deepEqual(await accepted.json(),{score,wave:1,placement:1});
+  assert.deepEqual(await accepted.json(),{score,wave:1,accuracy:100,interceptions:1,bestStreak:1,placement:1});
   assert.equal((await req('/scores',body)).status,410);
   server.close();await once(server,'close');server=await open();
   const response=await req('/leaderboard?mode=arcade');
   assert.equal(response.status,200);
-  assert.deepEqual(await response.json(),{version:R.version,mode:'arcade',records:[{initials:'ABC',score,wave:1,ticks:log.ticks,recordedAt:now}]});
+  assert.deepEqual(await response.json(),{version:R.version,mode:'arcade',records:[{initials:'ABC',score,wave:1,ticks:log.ticks,recordedAt:now,accuracy:100,interceptions:1,bestStreak:1}]});
   const cadet=await req('/leaderboard?mode=cadet');
   assert.equal((await cadet.json()).records.length,0);
  }finally{server.close();await once(server,'close');rmSync(dir,{recursive:true,force:true});}
@@ -108,11 +113,41 @@ test('Worker D1 SQL contract: atomic ticket consumption, mode partition and publ
   db.prepare('UPDATE runs SET issued = issued - 180000').run();
   const queued=await call('/scores',{...run,ticket:t.ticket,initials:'XYZ'});
   assert.equal(queued.status,201);
-  assert.deepEqual(await queued.json(),{score,wave:1,placement:1});
+  assert.deepEqual(await queued.json(),{score,wave:1,accuracy:100,interceptions:1,bestStreak:1,placement:1});
   assert.equal((await call('/scores',{...run,ticket:t.ticket,initials:'XYZ'})).status,410);
   const records=(await (await call('/leaderboard?mode=ace')).json()).records;
   assert.equal(records[0].score,score);
   assert.equal(records[0].initials,'XYZ');
+  assert.equal(records[0].accuracy,100);
+  assert.equal(records[0].interceptions,1);
+  assert.equal(records[0].bestStreak,1);
   assert.equal((await (await call('/leaderboard?mode=arcade')).json()).records.length,0);
  }finally{db.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('additive migration preserves the exact historical score, dates, rank and unknown stats',()=>{
+ const {DatabaseSync}=require('node:sqlite');
+ const {readFileSync}=require('node:fs');
+ const db=new DatabaseSync(':memory:');
+ try{
+  db.exec(`CREATE TABLE scores (id INTEGER PRIMARY KEY, initials TEXT NOT NULL, mode TEXT NOT NULL, score INTEGER NOT NULL,
+  wave INTEGER NOT NULL, ticks INTEGER NOT NULL, recorded_at INTEGER NOT NULL);
+  INSERT INTO scores VALUES (11,'LEG','arcade',305,2,4201,1730000000000);
+  CREATE INDEX score_order ON scores(mode,score DESC,wave DESC,ticks,recorded_at,id);`);
+  db.exec(readFileSync(join(__dirname,'migrate-ranked-stats.sql'),'utf8'));
+  assert.deepEqual({...db.prepare('SELECT * FROM scores').get()},{
+   id:11,initials:'LEG',mode:'arcade',score:305,wave:2,ticks:4201,recorded_at:1730000000000,
+   accuracy:null,interceptions:null,best_streak:null
+  });
+  assert.throws(()=>db.exec('UPDATE scores SET accuracy=101 WHERE id=11'));
+  assert.throws(()=>db.exec('UPDATE scores SET interceptions=-1 WHERE id=11'));
+ }finally{db.close();}
+});
+
+test('deployed bundle is byte-for-byte produced from Worker source and scope unchanged',async()=>{
+ const {readFileSync}=require('node:fs');
+ const {bundle}=await import('./build-worker.mjs');
+ assert.equal(bundle(),readFileSync(join(__dirname,'worker.bundle.mjs'),'utf8'));
+ assert.equal(readFileSync(join(__dirname,'replay.js'),'utf8'),readFileSync(join(__dirname,'../dist/replay.js'),'utf8'));
 });

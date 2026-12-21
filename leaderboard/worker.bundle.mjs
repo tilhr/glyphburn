@@ -207,7 +207,6 @@ function project(e,w,h,reduced=false){
 }
 root.Intercept={make,spawn,advance,key,accuracy,wpm,modes,sectors,sector,specs,boosts,canBuy,buy,depart,project,attacks,remaining,attack,ultimate,gravity,pilotX,helm};
 })(globalThis);
-
 // Shared by the ranked game and server. Retain this exact engine for versioned seasons.
 (function(root){
 'use strict';
@@ -259,11 +258,10 @@ function replay(E,{mode,seed},{ticks,actions}){
   E.advance(s,step);
  }
  if(index!==actions.length||s.state!=='over'||s.score<1)throw new Error('Expected a completed scoring run');
- return {score:s.score,wave:s.wave,ticks};
+ return {score:s.score,wave:s.wave,ticks,accuracy:s.keys?E.accuracy(s):null,interceptions:s.kills,bestStreak:s.bestCombo};
 }
 root.GlyphReplay={version,step,maxTicks,maxActions,modes,validMode,start,apply,replay};
 })(globalThis);
-
 // Bundle from a dedicated staging directory only. Exact season source beside this module:
 //   cp <approved-build>/dist/engine.js ./engine.js
 // Cloudflare D1 bindings: SCORE_DB; var GAME_ORIGIN (exact origin); no credential in source.
@@ -303,7 +301,7 @@ export default {async fetch(req,env){
   if(method==='GET'&&path==='/leaderboard'){
    const mode=url.searchParams.get('mode')||'arcade';
    if(!R.validMode(mode))return error(400,'Invalid mode');
-   const {results:records}=await db.prepare('SELECT initials,score,wave,ticks,recorded_at AS recordedAt FROM scores WHERE mode = ? '+ordering+' LIMIT 20').bind(mode).all();
+   const {results:records}=await db.prepare('SELECT initials,score,wave,ticks,recorded_at AS recordedAt,accuracy,interceptions,best_streak AS bestStreak FROM scores WHERE mode = ? '+ordering+' LIMIT 20').bind(mode).all();
    return send(200,{version:R.version,mode,records});
   }
   if(method!=='POST'||!['/runs','/scores'].includes(path))return error(404,'Not found');
@@ -335,10 +333,10 @@ export default {async fetch(req,env){
   if(consumed.meta.changes!==1)return error(410,'Ranked run expired or was already used');
   let actual;try{actual=R.replay(engine,run,data);}catch{return error(422,'Replay could not be verified');}
   const [insert,list]=await db.batch([
-   db.prepare('INSERT INTO scores (initials,mode,score,wave,ticks,recorded_at) VALUES (?,?,?,?,?,?)').bind(data.initials,run.mode,actual.score,actual.wave,actual.ticks,time),
+   db.prepare('INSERT INTO scores (initials,mode,score,wave,ticks,recorded_at,accuracy,interceptions,best_streak) VALUES (?,?,?,?,?,?,?,?,?)').bind(data.initials,run.mode,actual.score,actual.wave,actual.ticks,time,actual.accuracy,actual.interceptions,actual.bestStreak),
    db.prepare('SELECT id FROM scores WHERE mode = ? '+ordering+' LIMIT 20').bind(run.mode),
    db.prepare('DELETE FROM scores WHERE mode = ? AND id NOT IN (SELECT id FROM scores WHERE mode = ? '+ordering+' LIMIT 20)').bind(run.mode,run.mode)
   ]);
-  return send(201,{score:actual.score,wave:actual.wave,placement:list.results.findIndex(x=>x.id===insert.meta.last_row_id)+1||null});
+  return send(201,{score:actual.score,wave:actual.wave,accuracy:actual.accuracy,interceptions:actual.interceptions,bestStreak:actual.bestStreak,placement:list.results.findIndex(x=>x.id===insert.meta.last_row_id)+1||null});
  }catch{return error(503,'Score service unavailable');}
 }};

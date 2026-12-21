@@ -6,6 +6,8 @@
 
 ![Glyphburn’s Cartridge 87 launch deck, with the pixel-skull ranked key and a terminal-style flight brief](docs/media/launch-deck.webp)
 
+New ranked runs publish replay-derived typing accuracy, interceptions, and best streak. A dash means the field was not recorded on an older score. The game does not publish individual keystrokes.
+
 ## Take your first flight
 
 1. Pick **Cadet**, **Arcade**, or **Ace**. Use **Practice flight** to learn the cockpit without posting a score.

@@ -36,6 +36,9 @@ def checked(payload, mode):
                                        ("recordedAt", 1577836800000, 4102444800000)]:
             if not integer(row.get(key), minimum, maximum):
                 raise ValueError(f"Invalid {key}")
+        for key, maximum in [("accuracy", 100), ("interceptions", 12000), ("bestStreak", 12000)]:
+            if row.get(key) is not None and not integer(row[key], 0, maximum):
+                raise ValueError(f"Invalid {key}")
         order.append((-row["score"], -row["wave"], row["ticks"], row["recordedAt"]))
     if order != sorted(order):
         raise ValueError("Unsorted standings")
@@ -56,7 +59,7 @@ def fetch(base, mode):
 def render(base, boards):
     lines = ["# Glyphburn world records", "",
              "Public top 20 per difficulty. The live game reads the same scoreboard that generates this snapshot.",
-             "A verified replay confirms game rules, not human-only play.", "",
+             "A verified replay confirms game rules, not human-only play. A dash means the statistic was not recorded.", "",
              f"[Play Glyphburn](https://tilhr.github.io/glyphburn/) · [Live Arcade board]({base}?mode=arcade)", ""]
     for mode in MODES:
         lines += [f"## {mode.title()}", ""]
@@ -64,10 +67,13 @@ def render(base, boards):
         if not rows:
             lines += ["No verified runs yet.", ""]
             continue
-        lines += ["| Rank | Initials | Score | Wave | Recorded (UTC) |", "| ---: | :--- | ---: | ---: | :--- |"]
+        lines += ["| Rank | Initials | Score | Wave | Accuracy | Intercepted | Best streak | Recorded (UTC) |", "| ---: | :--- | ---: | ---: | ---: | ---: | ---: | :--- |"]
         for rank, row in enumerate(rows, 1):
             utc = datetime.fromtimestamp(row["recordedAt"] / 1000, timezone.utc).strftime("%Y-%m-%d %H:%M")
-            lines.append(f"| {rank} | {row['initials']} | {row['score']:,} | {row['wave']} | {utc} |")
+            accuracy = f"{row['accuracy']}%" if row.get("accuracy") is not None else "—"
+            intercepted = row["interceptions"] if row.get("interceptions") is not None else "—"
+            streak = row["bestStreak"] if row.get("bestStreak") is not None else "—"
+            lines.append(f"| {rank} | {row['initials']} | {row['score']:,} | {row['wave']} | {accuracy} | {intercepted} | {streak} | {utc} |")
         lines.append("")
     return "\n".join(lines)
 

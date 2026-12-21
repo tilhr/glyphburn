@@ -40,7 +40,7 @@ test('ranked client makes no default network request and submits a replay the sa
 test('entry point orders ranked modules and keeps opt-in controls hidden without configuration',()=>{
  const html=readFileSync(require.resolve('./dist/index.html'),'utf8');
  assert.match(html,/<meta name="glyphburn-score-origin" content="[^"]*">/);
- assert.match(html,/<script src="replay\.js" defer><\/script><script src="ranked-client\.js(?:\?[^"]*)?" defer><\/script><script src="ranked-ui\.js(?:\?[^"]*)?" defer><\/script><script src="game\.js/);
+ assert.match(html,/<script src="replay\.js(?:\?[^"]*)?" defer><\/script><script src="ranked-client\.js(?:\?[^"]*)?" defer><\/script><script src="ranked-ui\.js(?:\?[^"]*)?" defer><\/script><script src="game\.js/);
  assert.match(html,/id="commandRankedControls" class="ranked-controls" hidden/);
  assert.match(html,/id="rankedReady" class="ranked-controls" hidden/);
 });
@@ -104,4 +104,28 @@ test('world records show difficulty and suppress a response after the view is cl
  assert.match(board.children[1].textContent,/No published records/);
  await window.GlyphRankedUI.display(board,{leaderboard:async()=>({mode:'ace',records:[]})},'cadet');
  assert.match(board.children[1].textContent,/unavailable/);
+});
+
+test('record rows name the difficulty, show verified stats and mark legacy fields as unknown',async()=>{
+ const {runInNewContext}=require('node:vm');
+ const node=tag=>({tag,attrs:{},textContent:'',children:[],setAttribute(k,v){this.attrs[k]=v;},
+  append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
+  contains(item){return this.children.includes(item);}});
+ const window={};
+ runInNewContext(readFileSync(require.resolve('./dist/ranked-ui.js'),'utf8'),{window,document:{createElement:node}});
+ const board=node('div');
+ await window.GlyphRankedUI.display(board,{leaderboard:async()=>({mode:'arcade',records:[
+  {initials:'ABC',score:410,wave:2,accuracy:91,interceptions:7,bestStreak:3},
+  {initials:'OLD',score:300,wave:2}
+ ]})},'arcade');
+ const text=n=>[n.textContent,...n.children.flatMap(text)];
+ assert.match(text(board).filter(Boolean).join(' '),/World records · Arcade.*#1 ABC Points 410 Wave 2 Accuracy 91% Intercepted 7 Best streak 3/);
+ assert.match(text(board).filter(Boolean).join(' '),/#2 OLD Points 300 Wave 2 Accuracy — Intercepted — Best streak —/);
+});
+
+test('mobile notice button is labeled Acknowledge and has an explicit tap target and margin',()=>{
+ const html=readFileSync(require.resolve('./dist/index.html'),'utf8');
+ const css=readFileSync(require.resolve('./dist/style.css'),'utf8');
+ assert.match(html,/id="mobileContinue" autofocus>Acknowledge<\/button>/);
+ assert.match(css,/#mobileNotice #mobileContinue\s*\{[^}]*margin-block-start:1\.15rem;[^}]*min-height:44px/);
 });

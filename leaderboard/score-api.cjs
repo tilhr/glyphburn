@@ -8,7 +8,8 @@ const {GlyphReplay:R}=require('./replay.js');
 const ttl=90*60_000,requestLimit=300_000,ticketLimit=512,listLimit=20;
 const exact=(obj,fields)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===fields.length&&fields.every(f=>Object.hasOwn(obj,f));
 const rank=(a,b)=>b.score-a.score||b.wave-a.wave||a.ticks-b.ticks||a.recordedAt-b.recordedAt||a.sequence-b.sequence;
-const validRow=x=>exact(x,['initials','mode','score','wave','ticks','recordedAt','sequence'])&&/^[A-Z]{3}$/.test(x.initials)&&R.validMode(x.mode)&&['score','wave','ticks','recordedAt','sequence'].every(k=>Number.isSafeInteger(x[k])&&x[k]>0);
+const basics=['initials','mode','score','wave','ticks','recordedAt','sequence'], stats=['accuracy','interceptions','bestStreak'];
+const validRow=x=>(exact(x,basics)||exact(x,[...basics,...stats]))&&stats.every(k=>x[k]==null||(Number.isSafeInteger(x[k])&&x[k]>=0&&(k!=='accuracy'||x[k]<=100)))&&/^[A-Z]{3}$/.test(x.initials)&&R.validMode(x.mode)&&['score','wave','ticks','recordedAt','sequence'].every(k=>Number.isSafeInteger(x[k])&&x[k]>0);
 function openStore(file){
  let rows=[];
  try{
@@ -64,7 +65,7 @@ function makeServer({engine,file,origin,now=Date.now}){
    if(req.method==='GET'&&path.pathname==='/leaderboard'){
     const mode=path.searchParams.get('mode')||'arcade';
     if(!R.validMode(mode))return send(400,{error:'Invalid mode'});
-    return send(200,{version:R.version,mode,records:store.rows().filter(x=>x.mode===mode).sort(rank).map(({sequence,mode,...row})=>row)});
+    return send(200,{version:R.version,mode,records:store.rows().filter(x=>x.mode===mode).sort(rank).map(({sequence,mode,...row})=>({accuracy:null,interceptions:null,bestStreak:null,...row}))});
    }
    if(req.method!=='POST'||!['/runs','/scores'].includes(path.pathname))return send(404,{error:'Not found'});
    if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(415,{error:'Content-Type must be application/json'});
@@ -90,7 +91,7 @@ function makeServer({engine,file,origin,now=Date.now}){
    const rows=store.rows(),leaders=rows.filter(x=>x.mode===run.mode).concat(record).sort(rank).slice(0,listLimit);
    const placement=leaders.indexOf(record)+1;
    if(placement)store.commit(rows.filter(x=>x.mode!==run.mode).concat(leaders));
-   return send(201,{score:record.score,wave:record.wave,placement:placement||null});
+   return send(201,{score:record.score,wave:record.wave,accuracy:record.accuracy,interceptions:record.interceptions,bestStreak:record.bestStreak,placement:placement||null});
   }catch(error){return send(error.status||500,{error:error.status===413?'Payload too large':error.message==='Invalid JSON request'||error.message==='Invalid request body'?'Invalid JSON request':'Unable to process request'});}
  });
  server.requestTimeout=10_000;
