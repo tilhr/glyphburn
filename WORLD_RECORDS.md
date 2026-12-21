@@ -17,4 +17,6 @@ No verified runs yet.
 
 ## Ace
 
-No verified runs yet.
+| Rank | Initials | Score | Wave | Accuracy | Intercepted | Best streak | Recorded (UTC) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| 1 | DEV | 1,500 | 3 | 96% | 18 | 12 | 2026-12-21 10:26 |
