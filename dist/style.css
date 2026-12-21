@@ -590,3 +590,44 @@ html[data-handheld] .field .tx .flight-input{position:fixed;inset:calc(var(--typ
  .field[data-scene=over] .canopy-view{height:auto;min-height:0}
  #overlay[data-scene=over]{position:relative;inset:auto;overflow:visible}
 }
+
+/* Compact launch buttons. Keep live labels, browser focus and 44px targets. */
+#commandDeck .launch-board{
+ --rank:#ffac9a;--practice:#a4eccd;display:grid;gap:.42rem;min-width:0;
+}
+#commandDeck .launch-board #commandRankedControls:not([hidden]){display:contents}
+#commandDeck .launch-board #commandRankedControls[hidden]{display:none}
+#commandDeck .launch-board :is(#rankedLaunchStatus,#commandRecordBoard){grid-column:1/-1;color:var(--aux)}
+#commandDeck .launch-board :is(#rankedLaunchStatus,#commandRecordBoard):empty{display:none}
+#commandDeck .launch-board .launch-key{
+ appearance:none;display:flex;gap:.45rem;align-items:center;justify-content:flex-start;
+ min-width:0;min-height:44px;margin:0;padding:.37rem .5rem;border:1px solid var(--rim);
+ font:750 .74rem/1.15 var(--mono);text-align:left;background:linear-gradient(180deg,var(--shelf),var(--deck));
+ color:var(--ill);box-shadow:0 2px #090710,inset 0 1px #ffffff15;cursor:pointer;
+}
+#commandDeck .launch-board .launch-key>span{min-width:0;overflow-wrap:break-word}
+#commandDeck .launch-board .launch-key svg{width:15px;height:15px;flex:none}
+#commandDeck .launch-board .launch-key small{display:block;margin-top:.22rem;color:var(--aux);font:600 .66rem/1.15 var(--mono)}
+#commandDeck .launch-board .launch-key:not(:disabled):hover{filter:brightness(1.19)}
+#commandDeck .launch-board .launch-key:focus-visible{outline:2px solid var(--trim);outline-offset:2px}
+#commandDeck .launch-board .launch-key:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 2px 3px #0006}
+#commandDeck .launch-board .launch-key:disabled{cursor:progress;opacity:.7}
+#commandDeck .launch-board .launch-practice{color:var(--practice);border-color:#4b8c78}
+#commandDeck .launch-board .launch-rank{color:var(--rank);border-color:#a25c58}
+@media(max-width:350px){#commandDeck .launch-board .launch-key{padding-inline:.38rem;gap:.36rem}}
+
+/* C · Redline Interlock. Normal controls up front; ranked is a separate guarded key. */
+#commandDeck .launch-board[data-menu=C]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#commandDeck [data-menu=C] .launch-key{font-size:.70rem}
+#commandDeck [data-menu=C] .launch-key:not(.launch-rank){padding-inline:.35rem;gap:.34rem}
+#commandDeck [data-menu=C] .launch-key:not(.launch-rank) svg{width:12px;height:12px}
+#commandDeck [data-menu=C] .launch-practice{background:#20362d}
+#commandDeck [data-menu=C] .launch-rank{
+ grid-column:1/-1;position:relative;min-height:46px;padding-left:.64rem;
+ padding-right:2.8rem;border-color:#faab99;color:#faab99;background:linear-gradient(90deg,#4c2531,#26182b);
+}
+#commandDeck [data-menu=C] .launch-rank::after{
+ content:"";position:absolute;pointer-events:none;right:.52rem;top:.65rem;bottom:.65rem;width:1.85rem;
+ background:repeating-linear-gradient(135deg,#ffd086 0 3px,transparent 3px 6px);opacity:.62
+}
+#commandDeck [data-menu=C] .launch-rank svg{width:18px;height:18px}
