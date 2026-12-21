@@ -7,27 +7,37 @@ function make(tag,attrs={},label=''){
  return element;
 }
 function entry(container,run,onAccepted){
- const section=make('section',{'aria-label':'Ranked score'});
- const form=make('form'), initial=make('input',{type:'text',maxlength:'3',pattern:'[A-Za-z]{3}',required:'',
+ const section=make('section',{class:'record-entry','aria-label':'Ranked score'});
+ const form=make('form'), initial=make('input',{id:'ranked-initials',class:'record-initials',type:'text',maxlength:'3',pattern:'[A-Za-z]{3}',required:'',
   autocomplete:'off',autocapitalize:'characters',spellcheck:'false','aria-describedby':'ranked-initials-hint'});
- const label=make('label',{},'Arcade initials ');
- label.append(initial);
- const hint=make('p',{id:'ranked-initials-hint'},'Choose three A–Z letters. Initials and scores will be public, including on GitHub. Do not use private information.');
+ const label=make('label',{for:'ranked-initials'},'Arcade initials');
+ const hint=make('p',{id:'ranked-initials-hint'},'Enter three A–Z letters. Your initials and score will be public on the game leaderboard and GitHub.');
  const submit=make('button',{type:'submit'},'Submit public score');
- const output=make('p',{role:'status','aria-live':'polite'});
- form.append(label,hint,submit,output);
+ const output=make('p',{class:'record-submit-state',role:'status','aria-live':'polite'});
+ const controls=make('div',{class:'record-entry-controls'});
+ controls.append(initial,submit);
+ form.append(label,controls,hint,output);
+ initial.addEventListener('input',()=>{
+  const clean=initial.value.replace(/[^a-z]/gi,'').toUpperCase();
+  if(clean!==initial.value){
+   const caret=initial.value.slice(0,initial.selectionStart??initial.value.length).replace(/[^a-z]/gi,'').length;
+   initial.value=clean;initial.setSelectionRange(caret,caret);
+  }
+ });
  form.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(submit.disabled)return;
+  if(submit.disabled||!initial.reportValidity())return;
   submit.disabled=true;
+  initial.readOnly=true;
   output.textContent='Checking replay…';
   try{
    const receipt=await run.submit(initial.value.toUpperCase());
    output.textContent=receipt.placement?`Verified score ${receipt.score.toLocaleString()} · #${receipt.placement}`:`Verified score ${receipt.score.toLocaleString()} · outside the top 20`;
-   initial.disabled=true;
+   submit.textContent='Score posted';
    if(typeof onAccepted==='function')onAccepted(receipt);
   }catch(error){
    output.textContent=error.message||'Score service unavailable';
+   initial.readOnly=false;
    submit.disabled=false;
   }
  });
