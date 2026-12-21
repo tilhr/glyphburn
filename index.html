@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><meta name="description" content="An original arcade game controlled by typing."><title>Glyphburn</title><link rel="stylesheet" href="style.css?v=compact-bench"><script src="boot.js" defer></script><script src="engine.js?v=gravity-breaker" defer></script><script src="voyage.js" defer></script><script src="dock.js?v=full-runway" defer></script><script src="hulls.js" defer></script><script src="score.js?v=gravity-well" defer></script><script src="ultimate-fx.js" defer></script><script src="command.js?v=gravity-breaker" defer></script><script src="sfx.js?v=projectile-voices" defer></script><script src="armory.js?v=projectile-voices" defer></script><script src="reticle.js" defer></script><script src="flight-tools.js" defer></script><script src="debris.js" defer></script><script src="game.js?v=focus-1" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual"><meta name="robots" content="noindex,nofollow"><meta name="description" content="An original arcade game controlled by typing."><title>Glyphburn</title><link rel="stylesheet" href="style.css?v=mobile-1"><script src="boot.js" defer></script><script src="engine.js?v=gravity-breaker" defer></script><script src="voyage.js" defer></script><script src="dock.js?v=full-runway" defer></script><script src="hulls.js" defer></script><script src="score.js?v=gravity-well" defer></script><script src="ultimate-fx.js" defer></script><script src="command.js?v=gravity-breaker" defer></script><script src="sfx.js?v=projectile-voices" defer></script><script src="armory.js?v=projectile-voices" defer></script><script src="reticle.js" defer></script><script src="flight-tools.js" defer></script><script src="debris.js" defer></script><script src="game.js?v=mobile-1" defer></script></head>
 <body>
 <div id="bootScreen" class="boot-screen" aria-label="Loading Glyphburn">
  <div class="boot-core">
@@ -13,6 +13,7 @@
 <noscript><style>#bootScreen{display:none!important}</style><p class="script-notice">Glyphburn needs JavaScript to run.</p></noscript>
 <main class="cabinet">
  <header class="mast"><div><span class="eyebrow"><i></i> RELAY ARCADE / CARTRIDGE PREVIEW</span><h1>Glyphburn<span aria-hidden="true">.</span></h1><p class="mast-sub"><span>A typing arcade through deep space.</span><output id="scoreCue" class="score-cue" role="status" hidden></output></p></div><div class="controls"><label class="theme-control" for="theme"><span>THEME</span><select id="theme"><option value="cartridge">Cartridge 87</option><option value="parallax">Parallax Bridge</option><option value="blackbox">Blackbox Console</option><option value="silent">Silent Running</option></select></label><button id="audio" aria-pressed="false">Sound off</button><button id="music" aria-pressed="false" title="Toggle original soundtrack" aria-describedby="scoreCue">Music off</button><button id="pause" disabled>Pause</button></div></header>
+ <div id="flightStage">
  <section class="field" id="field" aria-label="Flight display">
   <div class="canopy-view" id="canopyView">
   <canvas id="sky" aria-hidden="true"></canvas><div class="canopy" aria-hidden="true"></div>
@@ -57,6 +58,7 @@
   <details class="control-guide"><summary>Controls</summary><p id="play-help"><kbd>Q</kbd> and <kbd>E</kbd> attack when unlocked. Mid-word, hold <kbd>Alt</kbd> or tap a weapon. <kbd>Space</kbd> activates Gravity Breaker (3 charges per run). <kbd>←</kbd> / <kbd>→</kbd> steer. <kbd>Esc</kbd> pauses.</p></details>
  </section>
  </section>
+ </div>
 <details class="atlas-disclosure contact-disclosure" id="flightContacts">
  <summary>Incoming contacts <span id="contactCount">0 active</span></summary>
  <section class="inspection-body" aria-labelledby="contactHeading">
@@ -72,6 +74,14 @@
  <div class="atlas-screen"><canvas id="atlas" width="520" height="200" aria-hidden="true"></canvas><output id="atlasReadout"></output></div>
 </section></details><footer class="site-footer"><nav aria-label="Portfolio links"><a href="https://tm44.link/">TM44</a><a href="https://tylerrodgers.space/">tylerrodgers.space</a></nav><small>© 2026 Tyler R.</small></footer>
 </main>
+<dialog id="mobileNotice" aria-labelledby="mobileNoticeTitle" aria-describedby="mobileNoticeCopy">
+ <div class="mobile-notice-card">
+  <p class="command-call">RELAY COMPATIBILITY CHECK</p>
+  <h2 id="mobileNoticeTitle">Best played on a PC browser</h2>
+  <p id="mobileNoticeCopy">Glyphburn is designed for a physical keyboard. You can continue on mobile, but the on-screen keyboard leaves less room for the cockpit.</p>
+  <button type="button" id="mobileContinue" autofocus>Continue on mobile</button>
+ </div>
+</dialog>
 <dialog id="commandDeck" aria-labelledby="commandTitle" aria-describedby="commandIntro">
  <div class="command-shell">
   <header class="command-channel"><span><i aria-hidden="true"></i> RELAY COMMAND</span><span>STANDBY / CH. 01</span></header>

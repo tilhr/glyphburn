@@ -514,3 +514,20 @@ body{background:radial-gradient(ellipse at 72% -5%,color-mix(in srgb,var(--hud) 
 .armory-audition #previewShot{min-height:42px;padding:.31rem .49rem;white-space:nowrap;font-size:clamp(.63rem,1.8vw,.75rem);color:var(--ill);background:var(--deck);border-color:var(--rim)}
 .armory-audition #armoryPreview{height:auto;margin:0;min-width:0}
 #overlay[data-scene=dock] .armory #shotPreviewStatus{text-align:left;margin:.21rem 0 .36rem;min-height:1.03rem}
+
+/* Mobile flight uses the visible area above the keyboard, not the page's scroll position. */
+#mobileNotice{width:min(30rem,calc(100% - 2rem));max-height:calc(100% - 2rem);padding:0;border:1px solid var(--rim);border-radius:12px;background:#161321;color:#f4eac4;box-shadow:0 1rem 4rem #000b}
+#mobileNotice::backdrop{background:#090710dc}
+.mobile-notice-card{padding:clamp(1rem,5vw,1.6rem)}
+.mobile-notice-card h2{margin:.35rem 0 .65rem;font-size:clamp(1.4rem,6vw,2rem);line-height:1.12}
+.mobile-notice-card p:not(.command-call){line-height:1.55;color:#dbd4be}
+#mobileContinue{min-height:44px;padding:.55rem .9rem;background:#f4d695;color:#181523;border:0;border-radius:5px;font-weight:800}
+html[data-handheld] .field .mobile-keyboard{display:block}
+html[data-handheld] .field .tx .flight-input{position:fixed;inset:calc(var(--typing-top,0px) + 8px) auto auto calc(var(--typing-left,0px) + 8px);font-size:16px}
+.field[data-mobile-typing]{position:fixed;z-index:30;inset:auto;top:var(--typing-top,0px);left:var(--typing-left,0px);width:var(--typing-width,100vw);height:var(--typing-height,100dvh);max-width:none;max-height:none;box-sizing:border-box;border-radius:0;grid-template-rows:minmax(0,1fr) auto;overscroll-behavior:contain}
+.field[data-mobile-typing] .canopy-view{height:100%;min-height:0}
+.field[data-mobile-typing] .tx{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);grid-template-areas:"burst ultimate pulse" "keyboard keyboard keyboard";gap:.22rem;padding:.28rem max(.4rem,env(safe-area-inset-right)) max(.28rem,env(safe-area-inset-bottom)) max(.4rem,env(safe-area-inset-left))}
+.field[data-mobile-typing] .control-guide{display:none}
+.field[data-mobile-typing] .mobile-keyboard{justify-self:center}
+.field[data-keyboard-tight] .tx :is(.weapon-key,.ultimate-key,.mobile-keyboard){min-height:36px;padding-block:.12rem}
+.field[data-keyboard-tight] .rack div{padding-block:.12rem}
