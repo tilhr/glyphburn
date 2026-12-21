@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><meta name="robots" content="noindex,nofollow"><meta name="description" content="An original arcade game controlled by typing."><title>Glyphburn: Cartridge Preview</title><link rel="stylesheet" href="style.css?v=compact-bench"><script src="boot.js" defer></script><script src="engine.js?v=gravity-breaker" defer></script><script src="voyage.js" defer></script><script src="dock.js?v=full-runway" defer></script><script src="hulls.js" defer></script><script src="score.js?v=gravity-well" defer></script><script src="ultimate-fx.js" defer></script><script src="command.js?v=gravity-breaker" defer></script><script src="sfx.js?v=projectile-voices" defer></script><script src="armory.js?v=projectile-voices" defer></script><script src="reticle.js" defer></script><script src="flight-tools.js" defer></script><script src="debris.js" defer></script><script src="game.js?v=compact-bench" defer></script></head>
+<body>
+<div id="bootScreen" class="boot-screen" aria-label="Loading Glyphburn">
+ <div class="boot-core">
+  <div class="boot-emblem" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="boot-title">GLYPHBURN</div>
+  <p id="bootStage" role="status">Opening flight deck</p>
+  <progress id="bootProgress" max="3" value="0" aria-label="Game startup progress"></progress>
+  <button id="bootSkip" type="button">Skip animation</button>
+ </div>
+</div>
+<noscript><style>#bootScreen{display:none!important}</style><p class="script-notice">Glyphburn needs JavaScript to run.</p></noscript>
+<main class="cabinet">
+ <header class="mast"><div><span class="eyebrow"><i></i> RELAY ARCADE / CARTRIDGE PREVIEW</span><h1>Glyphburn<span aria-hidden="true">.</span></h1><p class="mast-sub"><span>A typing arcade through deep space.</span><output id="scoreCue" class="score-cue" role="status" hidden></output></p></div><div class="controls"><label class="theme-control" for="theme"><span>THEME</span><select id="theme"><option value="cartridge">Cartridge 87</option><option value="parallax">Parallax Bridge</option><option value="blackbox">Blackbox Console</option><option value="silent">Silent Running</option></select></label><button id="audio" aria-pressed="false">Sound off</button><button id="music" aria-pressed="false" title="Toggle original soundtrack" aria-describedby="scoreCue">Music off</button><button id="pause" disabled>Pause</button></div></header>
+ <section class="field" id="field" aria-label="Flight display">
+  <div class="canopy-view" id="canopyView">
+  <canvas id="sky" aria-hidden="true"></canvas><div class="canopy" aria-hidden="true"></div>
+<section class="rack" aria-label="Cockpit instruments">
+  <div><span>SCORE</span><strong id="score">000000</strong></div><div><span>WAVE</span><strong id="wave">01</strong></div><div><span>HULL</span><strong id="hull">3 / 3</strong></div><div><span>ACCURACY</span><strong id="accuracy">100%</strong></div><div><span>WPM</span><strong id="wpm">–</strong></div><div><span>CREDITS</span><strong id="credits">0</strong></div>
+ </section>
+  <div class="sector-board" id="sectorBoard" aria-label="Sector and flight status"><span id="sectorName">OUTER BEACON</span><span id="flightStatus">STANDBY</span></div>
+  <div class="lock-line" id="lockOverlay"><span class="eyebrow">LOCK</span><strong id="targetWord" aria-live="polite">Awaiting launch</strong><span id="boostStatus" class="boost-status"></span></div><span id="steerMode" class="steer-mode">TRACKING ASSIST</span><div class="transit-readout" id="transitReadout" aria-hidden="true"><span id="routeName">LYRAN TERMINATOR</span><span id="trafficName"></span></div>
+  
+  <div class="overlay" id="overlay"><div class="panel" role="region" aria-labelledby="headline">
+   <div class="panel-heading"><div class="eyebrow" id="signal">INCOMING TRANSMISSION</div><button id="hangarBack" type="button" hidden>Back to flight deck</button><button id="undock" type="button" class="launch undock" aria-describedby="nextDestination" hidden>Undock <span aria-hidden="true">↗</span></button></div><h2 id="headline">Type to defend<br>the relay.</h2>
+   <p id="instruction">Start typing any approaching word to lock on. Finish it before it crosses the defense line.</p>
+   <div class="modes" id="modeList" role="group" aria-label="Difficulty"><button data-mode="cadet" aria-pressed="false">Cadet</button><button data-mode="arcade" aria-pressed="true">Arcade</button><button data-mode="ace" aria-pressed="false">Ace</button></div>
+    <details class="armory" id="armory"><summary>Weapon customization <span id="armorySummary"></span></summary>
+     <div class="armory-body"><div class="armory-audition"><canvas id="armoryPreview" width="288" height="42" aria-hidden="true"></canvas><button type="button" id="previewShot">Preview sound</button></div>
+     <p id="shotPreviewStatus" role="status">Changes look and sound, not damage or cooldowns.</p>
+     <div class="armory-controls"><label>Projectile<select id="armoryFrame"></select></label><label>Color<select id="armoryColor"></select></label><label>Trail<select id="armoryTrail"></select></label></div></div>
+    </details>
+   <div id="shopWrap" hidden class="shop">
+    <div class="refit-heading service-heading"><div><span>SERVICE RACK</span><strong>Flight upgrades</strong></div></div>
+    <div class="service-ribbon" id="serviceRibbon"><span id="serviceState">Berth secured</span><strong id="dockWallet"></strong><span class="service-meter" aria-hidden="true"><i></i></span></div>
+    <div id="offers" class="offers" role="group" aria-label="Dock upgrades"></div><span id="shopFeed" class="sr" role="status"></span>
+   </div>
+   <div id="refit" class="refit" hidden>
+    <div class="refit-heading"><div><span>HULL RACK</span><strong>Free cosmetic refit</strong></div><output id="hullStatus" aria-live="polite"></output></div>
+    <div class="hull-options" id="hullOptions" role="group" aria-label="Choose a ship design"></div>
+   </div>
+   <div class="panel-actions"><button class="launch" id="launch">Launch</button><span id="nextDestination" hidden></span><button id="hangarDemo" class="hangar-demo" type="button">Preview hangar</button></div>
+   <div id="record" class="record">LOCAL BEST · 0</div>
+  </div></div>
+  <div id="departureReadout" class="departure-readout" hidden role="status"><span>DEPARTURE CONTROL</span><strong>Cleared for launch</strong></div>
+ </div>
+ <section class="tx" aria-label="Flight controls">
+  <label class="sr" for="keys">Type letters to intercept incoming words</label><input class="flight-input" id="keys" disabled type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="play-help">
+  <button id="typeMobile" class="mobile-keyboard" type="button" disabled>Type <span aria-hidden="true">⌨</span></button>
+  <button class="weapon-key" id="weaponQ" disabled title="Burst fire (Q)"><kbd>Q</kbd><span>Burst fire</span><small id="qCharge">Ready</small></button>
+  <button class="ultimate-key" id="ultimate" type="button" disabled aria-keyshortcuts="Space" aria-describedby="ultimateHelp">
+   <kbd>Space</kbd><span class="ultimate-name">Gravity Breaker</span><span class="ultimate-pips" aria-hidden="true"><i></i><i></i><i></i></span><span id="ultimateCount">3/3</span>
+  </button>
+  <span class="sr" id="ultimateHelp">Three charges per run. Clears light contacts, strips one armor layer, and slows survivors.</span>
+  <button class="weapon-key" id="weaponE" disabled title="Pulse grenade (E)"><kbd>E</kbd><span>Pulse grenade</span><small id="eCharge">Ready</small></button>
+  <details class="control-guide"><summary>Controls</summary><p id="play-help"><kbd>Q</kbd> and <kbd>E</kbd> attack when unlocked. Mid-word, hold <kbd>Alt</kbd> or tap a weapon. <kbd>Space</kbd> activates Gravity Breaker (3 charges per run). <kbd>←</kbd> / <kbd>→</kbd> steer. <kbd>Esc</kbd> pauses.</p></details>
+ </section>
+ </section>
+<details class="atlas-disclosure contact-disclosure" id="flightContacts">
+ <summary>Incoming contacts <span id="contactCount">0 active</span></summary>
+ <section class="inspection-body" aria-labelledby="contactHeading">
+  <header><div><h2 id="contactHeading">Incoming contacts</h2><p>Nearest first. Flight pauses while you inspect. Resume, then type a contact’s word.</p></div>
+  <button type="button" id="resumeContacts" hidden>Resume flight</button></header>
+  <p id="contactEmpty">No incoming contacts.</p><ol id="contactList"></ol>
+ </section>
+</details>
+<details class="atlas-disclosure" id="flightAtlas"><summary>Flight atlas <span>30 zones</span></summary>
+<section class="flight-log" aria-labelledby="atlas-title">
+ <div><span class="eyebrow">FLIGHT ATLAS · CARTRIDGE PREVIEW</span><h2 id="atlas-title">Survey the route</h2><p>Preview any of the 30 destinations. An actual run still starts in Zone 01. Opening the atlas pauses active flight.</p><button type="button" class="inspection-resume" id="resumeAtlas" hidden>Resume flight</button>
+ <div class="atlas-controls"><button type="button" id="atlasPrev" aria-label="Previous zone">Prev</button><label class="sr" for="atlasZone">Preview destination</label><select id="atlasZone"></select><button type="button" id="atlasNext" aria-label="Next zone">Next</button></div></div>
+ <div class="atlas-screen"><canvas id="atlas" width="520" height="200" aria-hidden="true"></canvas><output id="atlasReadout"></output></div>
+</section></details><footer class="site-footer"><nav aria-label="Portfolio links"><a href="https://tm44.link/">TM44</a><a href="https://tylerrodgers.space/">tylerrodgers.space</a></nav><small>© 2026 Tyler R.</small></footer>
+</main>
+<dialog id="commandDeck" aria-labelledby="commandTitle" aria-describedby="commandIntro">
+ <div class="command-shell">
+  <header class="command-channel"><span><i aria-hidden="true"></i> RELAY COMMAND</span><span>STANDBY / CH. 01</span></header>
+  <div class="command-layout">
+   <section class="command-launch">
+    <p class="command-call">FLIGHT OPERATIONS</p>
+    <h2 id="commandTitle">Glyphburn<span aria-hidden="true">.</span></h2>
+    <p id="commandIntro">The relay is still transmitting.</p>
+    <fieldset class="command-modes"><legend>Flight difficulty</legend>
+     <button type="button" data-brief-mode="cadet" aria-pressed="false">Cadet</button>
+     <button type="button" data-brief-mode="arcade" aria-pressed="true">Arcade</button>
+     <button type="button" data-brief-mode="ace" aria-pressed="false">Ace</button>
+    </fieldset>
+    <div class="command-actions"><button id="commandLaunch" type="button" autofocus>Launch flight</button><button id="commandHangar" type="button">Preview hangar</button></div>
+   </section>
+   <section class="command-guide" aria-labelledby="guideTitle">
+    <header><span>FLIGHT BRIEF</span><span id="guideIndex">01 / 03</span></header>
+    <h3 id="guideTitle">Acquire a target</h3>
+    <p class="guide-terminal" aria-hidden="true"><span class="guide-prompt">›</span><span id="guideText"></span><span class="guide-cursor" id="guideCursor" hidden></span></p>
+    <p id="guideReadout" class="sr" role="status" aria-atomic="true"></p>
+    <div class="guide-actions"><button id="guideBack" type="button">Back</button><button id="guideNext" type="button">Next</button><button id="guideSkip" type="button">Skip brief</button></div>
+   </section>
+  </div>
+  <footer class="command-footer">
+   <label for="commandTheme">Theme</label><select id="commandTheme"></select>
+   <button id="commandSound" type="button" aria-pressed="false">Sound off</button>
+   <button id="commandMusic" type="button" aria-pressed="false">Music off</button>
+   <span id="commandTrack" role="status" hidden></span>
+  </footer>
+ </div>
+</dialog>
+</body></html>
